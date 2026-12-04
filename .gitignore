@@ -1,0 +1,31 @@
+# ===== Gradle / 构建产物 =====
+.gradle/
+**/.gradle/
+**/build/
+local.properties
+.cxx/
+
+# ===== 诊断备份目录 =====
+.diagnostic-backup/
+
+# ===== 历史 APK（体积大，可由 release.mjs 重新构建，不入库）=====
+*.apk
+
+# ===== Kotlin 编译诊断日志 =====
+.kotlin/
+**/.kotlin/
+*.log
+
+# ===== 迁移前的代码备份目录 =====
+.backup-before-haze2/
+
+# ===== IDE / 系统 =====
+.idea/
+*.iml
+.DS_Store
+Thumbs.db
+*.swp
+
+# ===== 签名密钥（敏感，不入库）=====
+*.jks
+*.keystore
