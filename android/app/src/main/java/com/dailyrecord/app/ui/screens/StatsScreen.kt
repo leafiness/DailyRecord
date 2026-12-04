@@ -119,8 +119,18 @@ fun StatsScreen(vm: AppViewModel, nav: NavController) {
             }
             Spacer(Modifier.height(12.dp))
             if (analysisTab == "period") {
-                // 月经分析：周期仪表盘 + 周期长度趋势（数据不足时组件内部显示空态）
+                // 月经分析：参考美柚的多个分析维度（数据不足时各组件内部显示空态）
                 PeriodDashboardCard(periods = periods, vm = vm, today = today)
+                Spacer(Modifier.height(Sp.BlockGap))
+                SectionTitle("经期健康", "基于历史记录，仅供参考")
+                ACMenstrualLengthCard(periods = periods, vm = vm, today = today)
+                Spacer(Modifier.height(Sp.BlockGap))
+                ACFlowAnalysisCard(periods = periods, vm = vm)
+                Spacer(Modifier.height(Sp.BlockGap))
+                ACFertilityCard(periods = periods, vm = vm, today = today)
+                Spacer(Modifier.height(Sp.BlockGap))
+                ACCycleRegularityCard(periods = periods, vm = vm)
+                Spacer(Modifier.height(12.dp))
             } else {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 listOf("周", "月", "年").forEach { p -> GlassChip(p, active = period == p) { period = p; offset = 0 } }
@@ -219,6 +229,15 @@ fun StatsScreen(vm: AppViewModel, nav: NavController) {
                     }
                 }
             }
+            Spacer(Modifier.height(Sp.BlockGap))
+            SectionTitle("亲密洞察", "基于当前筛选范围")
+            ACTimeOfDayCard(records = periodRecords, vm = vm)
+            Spacer(Modifier.height(Sp.BlockGap))
+            ACWeekdayCard(records = periodRecords, vm = vm)
+            Spacer(Modifier.height(Sp.BlockGap))
+            ACFrequencyInsightCard(records = periodRecords, vm = vm)
+            Spacer(Modifier.height(Sp.BlockGap))
+            ACDurationRangeCard(records = periodRecords, vm = vm)
             Spacer(Modifier.height(12.dp))
             } // 闭合 analysisTab 的 else 分支
         }
