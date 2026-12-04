@@ -119,17 +119,44 @@ const env = {
   // NativeServices 从 JVM system property 读取该开关，必须用 JAVA_TOOL_OPTIONS 注入启动 JVM。
   JAVA_TOOL_OPTIONS: "-Dorg.gradle.native=false",
 };
+// 编译不联网：剔除代理变量，保持与「手动 PowerShell 编译」成功路径一致的环境。
+// （[7/7] 的 git push 走 gitRun，默认继承 process.env，不受这里影响。）
+for (const k of Object.keys(env)) {
+  if (/proxy/i.test(k)) delete env[k];
+}
+
+const GRADLEW = "cmd /c gradlew.bat";
+const BUILD_TIMEOUT = 15 * 60 * 1000;
+const stopDaemons = () => {
+  console.log("      清理 Gradle/AAPT2 daemon ...");
+  try {
+    execSync(`${GRADLEW} --stop`, { cwd: APP, env, stdio: "pipe", timeout: 60000 });
+  } catch { /* --stop 返回非零可忽略，清理尽力而为 */ }
+};
+const build = () => execSync(`${GRADLEW} assembleRelease -x lintVitalRelease`, {
+  cwd: APP,
+  env,
+  stdio: "inherit",
+  timeout: BUILD_TIMEOUT,
+});
+
 console.log("[4/6] 正在编译 assembleRelease ...");
+// 关键修复：此前脚本直接复用上一次编译残留的 Gradle/AAPT2 daemon 以省冷启动时间，
+// 但在 Windows Server 2016 上，紧接前一次编译复用 daemon 会偶发
+// "AAPT2 ... Daemon startup failed (Windows Universal C Runtime)"。
+// 手动先 --stop 再编译每次都成功，故这里强制清理后编译；若仍失败则清理并重试一次。
+stopDaemons();
 try {
-  // 复用 Gradle/Kotlin 守护进程（省去每次冷启动）；Release Lint 单独的检查可手动跑，发版时跳过省时间。
-  execSync("cmd /c gradlew.bat assembleRelease -x lintVitalRelease", {
-    cwd: APP,
-    env,
-    stdio: "inherit",
-  });
+  build();
 } catch (e) {
-  console.error("\n编译失败，请查看上方 Gradle 输出。已更新的版本号文件需手动回滚或修复后重跑。");
-  process.exit(1);
+  console.error("      首次编译失败，清理 daemon 后自动重试一次 ...");
+  stopDaemons();
+  try {
+    build();
+  } catch (e2) {
+    console.error("\n编译失败（已重试一次），请查看上方 Gradle 输出。已更新的版本号文件需手动回滚或修复后重跑。");
+    process.exit(1);
+  }
 }
 
 // 5. 复制 APK
