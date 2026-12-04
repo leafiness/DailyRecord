@@ -1,0 +1,106 @@
+classDiagram
+    class CountdownEntity {
+        +String id
+        +String title
+        +String targetDate
+        +String displayType
+        +String repeatUnit
+        +String endType
+        +Int endCount
+        +String endDate
+        +Boolean includeStartDay
+    }
+
+    class RepeatRule {
+        +LocalDate originDate
+        +RepeatUnit unit
+        +Int interval
+        +EndType endType
+        +Int endCount
+        +LocalDate endDate
+        +Landing landing
+    }
+
+    class Anchor {
+        +Boolean valid
+        +LocalDate nextDate
+        +Int remainingDays
+        +Int positiveDays
+        +Boolean isToday
+        +Boolean ended
+    }
+
+    class RecurrenceEngine {
+        <<object>>
+        +anchorFor(e, today) Anchor
+        +fromEntity(e) RepeatRule
+        +anchor(rule, today, includeStartDay) Anchor
+        +repeatUnitLiteral(raw) String
+    }
+
+    class AppViewModel {
+        +StateFlow~LocalDate~ today
+        +anchorFor(e, date) Anchor
+        +maskNumber(n) String
+    }
+
+    class HeroView {
+        +String tag
+        +String days
+        +String leftValue
+        +String rightValue
+        +HeroTone tone
+    }
+
+    class HeroCardRenderer {
+        <<pure function>>
+        +heroViewOf(item, a, privacyOn, today) HeroView
+        +dualDays(item, a, vm) Pair
+        +anchorCaption(item, a, vm) String
+    }
+
+    class CountdownListScreen {
+        +Composable render(vm, nav)
+    }
+
+    class CountdownDetailScreen {
+        +Composable render(vm, nav, id)
+    }
+
+    class CountdownWidget {
+        +provideGlance(context, id) Unit
+    }
+
+    class Notifier {
+        <<object>>
+        +dueItems(items, today) List
+        +checkAndNotify(context, items) Unit
+    }
+
+    class HomeScreen {
+        +Composable upcomingFilter()
+    }
+
+    CountdownEntity "1" --> "1" RepeatRule : fromEntity
+    RecurrenceEngine ..> CountdownEntity : reads
+    RecurrenceEngine ..> RepeatRule : builds
+    RecurrenceEngine --> Anchor : produces
+    AppViewModel --> RecurrenceEngine : anchorFor delegates
+    AppViewModel --> Anchor : exposes
+
+    HeroCardRenderer ..> CountdownEntity : reads
+    HeroCardRenderer ..> Anchor : reads
+    HeroCardRenderer --> HeroView : produces
+
+    CountdownListScreen --> AppViewModel : anchorFor
+    CountdownListScreen --> HeroCardRenderer : heroViewOf / dualDays
+    CountdownDetailScreen --> AppViewModel : anchorFor
+    CountdownDetailScreen --> HeroCardRenderer : heroViewOf
+
+    CountdownWidget --> RecurrenceEngine : anchorFor
+    CountdownWidget --> HeroCardRenderer : heroViewOf (shared pure fn)
+
+    Notifier --> RecurrenceEngine : anchorFor
+    Notifier ..> CountdownEntity : filters by ended/remainingDays
+    HomeScreen --> RecurrenceEngine : anchorFor
+    HomeScreen ..> Anchor : filter !ended && remainingDays!=null

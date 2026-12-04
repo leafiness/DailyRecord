@@ -1,0 +1,903 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>倒数日 · 亲密日记 — 界面设计效果图</title>
+<style>
+:root{
+  --rose:#E8879B; --coral:#EC8A9E; --apricot:#F5B895; --champagne:#D9B382;
+  --mint:#A8D5C2; --cream:#FDF8F5; --warmwhite:#FFF9F6;
+  --text:#4A3B3E; --muted:#9A888B; --line:#F0E4E2;
+  --shadow:0 12px 34px rgba(160,110,115,.12);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{scroll-behavior:smooth}
+body{
+  margin:0;
+  background:linear-gradient(160deg,#FBF3F1 0%,#FDF8F5 42%,#F7F4EF 100%);
+  color:var(--text);font-size:14px;line-height:1.5;
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","HarmonyOS Sans SC","Microsoft YaHei","Source Han Sans SC",sans-serif;
+}
+.icon{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.icon-xs{width:11px;height:11px}.icon-sm{width:15px;height:15px}
+.icon-lg{width:26px;height:26px}.icon-xl{width:42px;height:42px}
+.icon-fill{fill:currentColor;stroke:none}
+
+/* ============ 顶部说明区 ============ */
+.stage{max-width:1520px;margin:0 auto;padding:34px 28px 6px}
+.stage-top{display:flex;flex-wrap:wrap;gap:22px;align-items:flex-end;justify-content:space-between}
+.brand h1{margin:0;font-size:30px;letter-spacing:.5px;font-weight:800}
+.brand h1 .dot{color:var(--rose)}
+.brand p{margin:8px 0 0;color:var(--muted);font-size:13px;max-width:560px}
+.badge{display:inline-block;padding:5px 12px;border-radius:999px;background:#fff;border:1px solid var(--line);color:var(--rose);font-size:12px;font-weight:700;margin-bottom:10px;box-shadow:0 3px 10px rgba(160,110,115,.06)}
+.swatches{display:flex;gap:10px;flex-wrap:wrap}
+.sw{width:66px;text-align:center;font-size:10px;color:var(--muted);line-height:1.3}
+.sw i{display:block;width:66px;height:38px;border-radius:11px;margin-bottom:6px;box-shadow:0 4px 10px rgba(120,80,85,.10)}
+.sw b{display:block;color:var(--text);font-size:9.5px;font-weight:600}
+.hint-line{margin-top:14px;font-size:12px;color:var(--muted)}
+.hint-line svg{vertical-align:-3px;color:var(--rose);margin-right:4px}
+.navchips{display:flex;flex-wrap:wrap;gap:7px;margin-top:20px;padding-bottom:8px}
+.navchip{border:1px solid var(--line);background:rgba(255,255,255,.78);border-radius:999px;padding:6px 12px;font-size:12px;cursor:pointer;color:var(--text);font-family:inherit;transition:.2s}
+.navchip:hover{border-color:var(--rose);color:var(--rose);transform:translateY(-1px)}
+.navchip.primary{background:var(--rose);border-color:var(--rose);color:#fff;font-weight:700}
+
+/* ============ 画廊 ============ */
+.gallery{max-width:1520px;margin:0 auto;padding:16px 28px 60px;display:grid;grid-template-columns:repeat(auto-fill,minmax(266px,1fr));gap:26px 22px}
+.gallery-item{min-width:0;border-radius:22px;padding:14px;background:rgba(255,255,255,.55);border:1px solid rgba(255,255,255,.9);box-shadow:0 8px 24px rgba(150,100,105,.07);transition:.3s;scroll-margin-top:20px}
+.gallery-item:hover{transform:translateY(-4px);box-shadow:0 16px 36px rgba(150,100,105,.14)}
+.gallery-item.flash{box-shadow:0 0 0 3px var(--rose),0 16px 36px rgba(150,100,105,.18)}
+.card-head{display:flex;align-items:center;gap:8px;margin:2px 2px 12px}
+.card-num{font-size:11px;font-weight:800;color:#fff;background:var(--rose);width:22px;height:22px;border-radius:7px;display:grid;place-items:center;flex:none}
+.card-title{font-size:13px;font-weight:700;flex:1}
+.zoom-btn{font-size:11px;color:var(--rose);background:#fff;border:1px solid var(--line);border-radius:999px;padding:4px 9px;cursor:pointer;font-family:inherit}
+.card-caption{font-size:11px;color:var(--muted);margin:10px 3px 2px;line-height:1.5}
+.optional .card-num{background:var(--champagne)}
+
+/* ============ 手机外框 ============ */
+.phone{position:relative;width:100%;height:566px;background:#fff;border-radius:34px;padding:8px;box-shadow:0 10px 30px rgba(120,80,85,.16),inset 0 0 0 1px rgba(0,0,0,.05);cursor:zoom-in;overflow:hidden}
+.phone::after{content:'';position:absolute;inset:0;border-radius:34px;pointer-events:none;box-shadow:inset 0 0 0 2px rgba(255,255,255,.75);z-index:6}
+.notch{position:absolute;top:8px;left:50%;transform:translateX(-50%);width:84px;height:19px;background:#fff;border-radius:0 0 13px 13px;z-index:5}
+.screen{position:relative;height:100%;border-radius:27px;background:var(--warmwhite);overflow:hidden;display:flex;flex-direction:column;padding-top:24px}
+.statusbar{height:22px;padding:0 16px;display:flex;align-items:center;justify-content:space-between;font-size:10px;font-weight:700;color:var(--text);flex:0 0 auto;position:relative;z-index:2}
+.sb-right{display:flex;gap:4px;align-items:center}
+.sc-body{flex:1;overflow-y:auto;overflow-x:hidden;scrollbar-width:none;padding:0 16px 16px}
+.sc-body::-webkit-scrollbar{display:none}
+.sc-head{padding:4px 16px 10px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex:0 0 auto}
+.sc-title{font-size:19px;font-weight:800;margin:0;letter-spacing:.2px}
+.sc-sub{font-size:11px;color:var(--muted);margin:3px 0 0}
+.navbar{padding:2px 16px 10px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex:0 0 auto}
+.navbar b{font-size:14px;font-weight:700}
+.navbar .nav-act{font-size:12px;font-weight:700;color:var(--rose);border:0;background:none;cursor:pointer;font-family:inherit}
+.icon-btn{width:30px;height:30px;border-radius:10px;border:1px solid var(--line);background:#fff;display:grid;place-items:center;cursor:pointer;color:var(--text);flex:none}
+.sec-title{display:flex;align-items:baseline;gap:6px;margin:13px 2px 8px}
+.sec-title b{font-size:13px}.sec-title span{font-size:10px;color:var(--muted)}
+.muted{color:var(--muted)}.tiny{font-size:10px}
+
+/* ============ 组件 ============ */
+.card{background:#fff;border-radius:18px;padding:14px;box-shadow:0 6px 18px rgba(160,110,115,.07);border:1px solid rgba(240,228,226,.7)}
+.hero{border-radius:20px;padding:16px 17px;color:#fff;background:linear-gradient(135deg,#EC8A9E 0%,#E8879B 48%,#D98298 100%);position:relative;overflow:hidden;box-shadow:0 12px 24px rgba(232,135,155,.26)}
+.hero::after{content:'';position:absolute;width:160px;height:160px;border-radius:50%;background:rgba(255,255,255,.12);right:-50px;top:-60px}
+.hero::before{content:'';position:absolute;width:110px;height:110px;border-radius:50%;background:rgba(255,255,255,.08);right:22px;bottom:-62px}
+.hero .big{font-size:52px;font-weight:800;line-height:1;letter-spacing:-2px}
+.hero-tag{display:inline-flex;align-items:center;gap:4px;background:rgba(255,255,255,.22);border-radius:999px;padding:3px 9px;font-size:10px;position:relative;z-index:1}
+.filter-tabs{display:flex;gap:7px;overflow-x:auto;scrollbar-width:none;padding:2px 0 4px}
+.filter-tabs::-webkit-scrollbar{display:none}
+.f-tab{flex:none;border:1px solid var(--line);background:#fff;color:var(--muted);border-radius:999px;padding:5px 12px;font-size:11px;cursor:pointer;font-family:inherit;white-space:nowrap}
+.f-tab.active{background:var(--rose);color:#fff;border-color:var(--rose);font-weight:700}
+.cd-list{display:flex;flex-direction:column;gap:9px}
+.cd-item{display:flex;align-items:center;gap:10px;background:#fff;border-radius:15px;padding:11px 12px;border:1px solid rgba(240,228,226,.7);box-shadow:0 4px 12px rgba(160,110,115,.05);cursor:pointer}
+.cd-item.pin{background:linear-gradient(100deg,#FFF1EE,#FFF9F6);border-color:#F6DCD9}
+.cd-ico{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;flex:none}
+.cd-main{flex:1;min-width:0}
+.cd-name{font-size:12.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cd-date{font-size:10.5px;color:var(--muted);margin-top:2px}
+.cd-num{text-align:right;flex:none}.cd-num b{font-size:22px;line-height:1;color:var(--rose)}
+.cd-num.mint b{color:#6BA98D}
+.cd-num span{display:block;font-size:9.5px;color:var(--muted);margin-top:2px}
+.fab{position:absolute;right:18px;bottom:72px;width:44px;height:44px;border-radius:15px;border:0;background:linear-gradient(135deg,#EC8A9E,#E8879B);color:#fff;display:grid;place-items:center;box-shadow:0 8px 18px rgba(232,135,155,.4);cursor:pointer;z-index:5}
+.tabbar{flex:0 0 auto;height:58px;background:rgba(255,255,255,.97);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,1fr);align-items:center;padding-bottom:4px}
+.tab{border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:10px;color:var(--muted);cursor:pointer;font-family:inherit}
+.tab .icon{width:20px;height:20px}
+.tab.active{color:var(--rose);font-weight:800}
+
+.field{margin-bottom:13px}
+.label{font-size:11.5px;font-weight:700;margin:0 0 7px 2px;display:flex;align-items:center;gap:5px}
+.input,.textarea{width:100%;border:1px solid var(--line);background:#fff;border-radius:13px;padding:10px 12px;font-size:12.5px;color:var(--text);font-family:inherit;outline:none}
+.input:focus,.textarea:focus{border-color:var(--rose)}
+.textarea{height:64px;resize:none;line-height:1.5}
+.seg{display:flex;background:#F7EFEC;border-radius:12px;padding:3px;gap:3px}
+.seg button{flex:1;border:0;background:none;border-radius:9px;padding:7px 4px;font-size:11.5px;color:var(--muted);cursor:pointer;font-family:inherit}
+.seg button.active{background:#fff;color:var(--rose);font-weight:800;box-shadow:0 2px 7px rgba(160,110,115,.1)}
+.color-row{display:flex;gap:10px}
+.color-dot{width:29px;height:29px;border-radius:50%;cursor:pointer;display:grid;place-items:center;color:#fff;border:2px solid transparent}
+.color-dot.active{border-color:var(--text);transform:scale(1.08)}
+.color-dot .icon{width:14px;height:14px;opacity:0}
+.color-dot.active .icon{opacity:1}
+.switch-row{display:flex;align-items:center;justify-content:space-between;padding:10px 2px;font-size:12px}
+.switch{width:36px;height:20px;border-radius:999px;background:#E4D9D7;position:relative;cursor:pointer;flex:none;transition:.2s}
+.switch::after{content:'';position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#fff;transition:.2s;box-shadow:0 1px 3px rgba(0,0,0,.15)}
+.switch.on{background:var(--mint)}.switch.on::after{left:18px}
+.save-btn{width:100%;border:0;border-radius:14px;padding:12px;background:linear-gradient(135deg,#EC8A9E,#E8879B);color:#fff;font-size:13px;font-weight:800;cursor:pointer;box-shadow:0 8px 18px rgba(232,135,155,.28);font-family:inherit;transition:.2s}
+.save-btn.saved{background:linear-gradient(135deg,#A8D5C2,#8FC7B0);color:#2E5144}
+.privacy-note{display:flex;align-items:center;gap:6px;font-size:10px;color:var(--muted);background:#F6F3EF;border-radius:11px;padding:8px 10px;margin-top:10px}
+
+.month-nav{display:flex;align-items:center;justify-content:space-between;margin-bottom:9px}
+.month-nav b{font-size:13px}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:3px}
+.cal-w{text-align:center;font-size:10px;color:var(--muted);padding:4px 0}
+.cal-day{position:relative;aspect-ratio:1;border:0;background:none;border-radius:10px;font-size:11px;color:var(--text);cursor:pointer;font-family:inherit;display:flex;align-items:center;justify-content:center}
+.cal-day.dim{color:#DCD1CF}
+.cal-day.today{background:#FFEFF0;color:var(--rose);font-weight:800}
+.cal-day.selected{background:var(--rose);color:#fff;font-weight:800}
+.cal-day .mark{position:absolute;bottom:3px;width:4px;height:4px;border-radius:50%;background:var(--rose)}
+.cal-day.selected .mark{background:#fff}
+.tl-item{display:flex;gap:9px;padding:8px 0;border-bottom:1px dashed var(--line)}
+.tl-date{width:40px;flex:none;text-align:center}
+.tl-date b{display:block;font-size:16px;color:var(--rose);line-height:1.1}
+.tl-date span{font-size:9px;color:var(--muted)}
+.tl-card{flex:1;background:#fff;border-radius:12px;padding:8px 10px;border:1px solid rgba(240,228,226,.7)}
+.tl-card b{font-size:11.5px}.tl-card p{margin:2px 0 0;font-size:10px;color:var(--muted)}
+
+.chips{display:flex;flex-wrap:wrap;gap:7px}
+.chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 11px;font-size:11.5px;color:var(--muted);cursor:pointer;font-family:inherit}
+.chip.active{background:#FDEEF1;color:var(--rose);border-color:#F4CBD5;font-weight:700}
+.moods{display:flex;justify-content:space-between;gap:5px}
+.mood{border:1px solid var(--line);background:#fff;border-radius:13px;padding:8px 3px 6px;flex:1;text-align:center;cursor:pointer;font-family:inherit;transition:.2s}
+.mood .em{font-size:20px;line-height:1.2}
+.mood .lb{font-size:9.5px;color:var(--muted);margin-top:3px;display:block;white-space:nowrap}
+.mood.active{border-color:var(--rose);background:#FFF1F4;box-shadow:0 0 0 2px rgba(232,135,155,.15)}
+.mood.active .lb{color:var(--rose);font-weight:800}
+.duration-row{display:flex;gap:7px;flex-wrap:wrap}
+
+.big-stat{background:linear-gradient(120deg,#F8D3B6,#F5B895 55%,#EFAF8C);border-radius:18px;padding:14px 16px;color:#6A4438;position:relative;overflow:hidden}
+.big-stat::after{content:'';position:absolute;width:120px;height:120px;border-radius:50%;background:rgba(255,255,255,.2);right:-40px;top:-48px}
+.big-stat .n{font-size:44px;font-weight:800;line-height:1}
+.delta{display:inline-flex;align-items:center;gap:3px;background:rgba(255,255,255,.65);border-radius:999px;padding:3px 8px;font-size:10px;font-weight:800}
+.chart{display:flex;align-items:flex-end;gap:8px;height:92px;padding:0 2px;border-bottom:1px solid var(--line)}
+.bar-wrap{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:4px}
+.bar{width:100%;max-width:18px;border-radius:6px 6px 2px 2px;background:linear-gradient(180deg,#EC8A9E,#F5B895);min-height:6px;transition:height .4s}
+.bar-wrap span{font-size:9px;color:var(--muted)}
+.donut-wrap{display:flex;align-items:center;gap:14px}
+.donut{width:82px;height:82px;border-radius:50%;position:relative;flex:none;background:conic-gradient(var(--rose) 0 50%,var(--apricot) 50% 75%,var(--mint) 75% 100%)}
+.donut::after{content:'';position:absolute;inset:17%;background:var(--warmwhite);border-radius:50%}
+.donut-c{position:absolute;inset:0;display:grid;place-items:center;font-size:10px;font-weight:800;color:var(--text);z-index:2}
+.legend{display:flex;flex-direction:column;gap:6px;font-size:10.5px;flex:1}
+.legend div{display:flex;align-items:center;gap:6px;color:var(--muted)}
+.legend i{width:8px;height:8px;border-radius:3px;display:inline-block;flex:none}
+.legend b{margin-left:auto;color:var(--text)}
+
+.profile{display:flex;align-items:center;gap:11px;background:linear-gradient(120deg,#FCEAEC,#FFF6F2);border-radius:18px;padding:13px}
+.avatar{width:44px;height:44px;border-radius:15px;background:linear-gradient(135deg,#EC8A9E,#F5B895);display:grid;place-items:center;color:#fff;flex:none}
+.group-title{font-size:10.5px;color:var(--muted);margin:14px 3px 6px;font-weight:800;letter-spacing:.5px}
+.set-list{background:#fff;border-radius:15px;overflow:hidden;border:1px solid rgba(240,228,226,.7)}
+.set-row{display:flex;align-items:center;gap:10px;padding:10px 12px;border-bottom:1px solid #F7EFED;font-size:12px}
+.set-row:last-child{border-bottom:0}
+.set-ico{width:28px;height:28px;border-radius:9px;display:grid;place-items:center;background:#FDEFF1;color:var(--rose);flex:none}
+.set-row .txt{flex:1;min-width:0}
+.set-row .sub{font-size:9.5px;color:var(--muted);margin-top:1px}
+.set-row .val{font-size:10.5px;color:var(--muted)}
+
+.lock-screen{background:linear-gradient(165deg,#FFF3F1 0%,#FDF8F5 48%,#F1F6F1 100%)}
+.lock-screen .sc-body{padding:0 16px 14px;display:flex;flex-direction:column;align-items:center}
+.lock-logo{width:62px;height:62px;border-radius:20px;background:linear-gradient(135deg,#EC8A9E,#F5B895);color:#fff;display:grid;place-items:center;margin:12px auto 10px;box-shadow:0 12px 26px rgba(232,135,155,.3)}
+.fp-btn{width:74px;height:74px;border-radius:50%;border:1px solid #F1D9DA;background:#fff;color:var(--rose);display:grid;place-items:center;margin:8px auto 6px;cursor:pointer;box-shadow:0 8px 20px rgba(232,135,155,.15);transition:.2s}
+.fp-btn:active{transform:scale(.94)}
+.pwd-dots{display:flex;gap:12px;justify-content:center;margin:6px 0 12px}
+.pwd-dot{width:11px;height:11px;border-radius:50%;border:1.5px solid var(--rose);background:transparent;transition:.2s}
+.pwd-dot.filled{background:var(--rose)}
+.keypad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px 14px;width:100%;padding:0 8px}
+.key{border:0;background:#fff;border-radius:12px;padding:8px 0;font-size:17px;font-weight:700;color:var(--text);cursor:pointer;box-shadow:0 3px 9px rgba(160,110,115,.07);font-family:inherit}
+.key.fn{font-size:10.5px;color:var(--muted);box-shadow:none;background:transparent}
+.lock-tip{font-size:10px;color:var(--muted);display:flex;align-items:center;gap:5px;margin-top:14px}
+
+.detail-hero{border-radius:20px;padding:18px;color:#fff;text-align:center;background:linear-gradient(150deg,#E8879B,#EC8A9E 55%,#F0A987);position:relative;overflow:hidden}
+.detail-hero::after{content:'';position:absolute;width:150px;height:150px;border-radius:50%;background:rgba(255,255,255,.12);right:-45px;top:-55px}
+.detail-hero .n{font-size:60px;font-weight:800;line-height:1;letter-spacing:-2px}
+.progress{height:6px;border-radius:999px;background:rgba(255,255,255,.32);overflow:hidden;margin-top:13px;position:relative;z-index:1}
+.progress i{display:block;height:100%;background:#fff;border-radius:999px;width:64%}
+.info-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.info-cell{background:#fff;border-radius:13px;padding:10px 11px;border:1px solid rgba(240,228,226,.7)}
+.info-cell span{font-size:9.5px;color:var(--muted);display:block}
+.info-cell b{font-size:12.5px;display:block;margin-top:3px}
+.btn-row{display:flex;gap:9px;margin-top:12px}
+.btn-half{flex:1;border:1px solid var(--line);background:#fff;border-radius:12px;padding:10px;font-size:12px;font-weight:700;color:var(--text);cursor:pointer;font-family:inherit}
+.btn-half.primary{background:var(--rose);color:#fff;border-color:var(--rose)}
+.btn-half.danger{color:#C9707E;border-color:#F0CFD4}
+.footer{max-width:1520px;margin:0 auto;padding:0 28px 40px;font-size:11px;color:var(--muted);text-align:center}
+
+/* ============ 放大预览 ============ */
+.lightbox{position:fixed;inset:0;background:rgba(58,40,44,.62);backdrop-filter:blur(8px);display:none;align-items:center;justify-content:center;z-index:99;padding:18px}
+.lightbox.open{display:flex}
+.lb-box{display:flex;flex-direction:column;align-items:center;gap:12px;max-height:100%}
+.lb-head{color:#fff;display:flex;align-items:center;gap:12px;font-size:15px;font-weight:800}
+.lb-close{border:0;background:rgba(255,255,255,.2);color:#fff;width:32px;height:32px;border-radius:50%;cursor:pointer;display:grid;place-items:center}
+.lb-phone{width:376px;max-width:92vw;height:min(780px,78vh);background:#fff;border-radius:44px;padding:10px;box-shadow:0 30px 70px rgba(0,0,0,.32)}
+.lb-phone .screen{height:100%;border-radius:35px;padding-top:26px}
+.lb-phone .notch{width:92px;height:21px;border-radius:0 0 14px 14px}
+
+@media(max-width:700px){
+  .stage{padding:22px 16px 4px}
+  .gallery{padding:14px 16px 44px;grid-template-columns:1fr;gap:18px}
+  .gallery-item{max-width:390px;margin:0 auto;width:100%}
+  .brand h1{font-size:24px}
+  .sw{width:56px}.sw i{width:56px;height:32px}
+  .footer{padding:0 16px 30px}
+}
+</style>
+</head>
+<body>
+
+<!-- 内联 SVG 图标库：完全离线，无外部依赖 -->
+<svg width="0" height="0" style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true"><defs>
+  <symbol id="i-heart" viewBox="0 0 24 24"><path d="M20.8 5.1a5.3 5.3 0 0 0-7.5 0L12 6.4l-1.3-1.3a5.3 5.3 0 0 0-7.5 7.5L12 21.4l8.8-8.8a5.3 5.3 0 0 0 0-7.5z"/></symbol>
+  <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></symbol>
+  <symbol id="i-unlock" viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 7.5-2"/></symbol>
+  <symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 20h16"/><rect x="5" y="11" width="3" height="7" rx="1"/><rect x="10.5" y="7" width="3" height="11" rx="1"/><rect x="16" y="13" width="3" height="5" rx="1"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M5 20a7 7 0 0 1 14 0"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-fingerprint" viewBox="0 0 24 24"><path d="M12 4c-3.7 0-6.7 2.6-6.7 6v2"/><path d="M18.7 10c0-3.4-3-6-6.7-6"/><path d="M8 19.6c-1.4-1.2-2.4-3.2-2.4-5.5v-2.2"/><path d="M10.8 19.9c-1.1-.4-2.1-1.3-2.7-2.4"/><path d="M14.1 19.8c1.1-.4 2.1-1.3 2.7-2.4"/><path d="M18.4 13.4v-.7c0-1.2-.4-2.4-1.1-3.3"/><path d="M12 8.4c-1.8 0-3.1 1.4-3.1 3.1v3.6c0 1.6.4 3.1 1.2 4.3"/><path d="M14.9 11.5v3.4c0 1.5-.3 2.9-1 4.1"/></symbol>
+  <symbol id="i-chevron-right" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol>
+  <symbol id="i-chevron-left" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+  <symbol id="i-edit" viewBox="0 0 24 24"><path d="M4 20h4L19 9a2.1 2.1 0 0 0-3-3L5 17v3z"/><path d="M14 7l3 3"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12l4.5 4.5L19 7"/></symbol>
+  <symbol id="i-bell" viewBox="0 0 24 24"><path d="M18 9a6 6 0 0 0-12 0c0 5-2 6-2 6h16s-2-1-2-6z"/><path d="M10 19a2 2 0 0 0 4 0"/></symbol>
+  <symbol id="i-settings" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1-2.8 2.8-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.6V21h-4v-.1a1.7 1.7 0 0 0-1-1.6 1.7 1.7 0 0 0-1.9.3l-.1.1L4.2 17l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.6-1H3v-4h.1a1.7 1.7 0 0 0 1.6-1 1.7 1.7 0 0 0-.3-1.9L4.2 7 7 4.2l.1.1a1.7 1.7 0 0 0 1.9.3 1.7 1.7 0 0 0 1-1.6V3h4v.1a1.7 1.7 0 0 0 1 1.6 1.7 1.7 0 0 0 1.9-.3l.1-.1L19.8 7l-.1.1a1.7 1.7 0 0 0-.3 1.9 1.7 1.7 0 0 0 1.6 1H21v4h-.1a1.7 1.7 0 0 0-1.5 1z"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.4 8.2-8 9.5C7.4 20.2 4 17 4 12V6l8-3z"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M4 19h16"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+  <symbol id="i-arrow-left" viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></symbol>
+  <symbol id="i-palette" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18h1.5a2 2 0 0 0 1.4-3.4 2 2 0 0 1 1.4-3.4H18a3 3 0 0 0 3-3A9 9 0 0 0 12 3z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10" cy="7" r="1"/><circle cx="15" cy="7.5" r="1"/></symbol>
+  <symbol id="i-share" viewBox="0 0 24 24"><path d="M12 15V3M8 7l4-4 4 4"/><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></symbol>
+  <symbol id="i-database" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></symbol>
+  <symbol id="i-eye-off" viewBox="0 0 24 24"><path d="M3 3l18 18"/><path d="M10.6 6.3A9.7 9.7 0 0 1 12 6c5 0 9 6 9 6a15 15 0 0 1-2.2 2.8M6.2 6.6C4.3 8 3 10 3 12c0 0 4 6 9 6 1.2 0 2.3-.3 3.3-.7"/><path d="M10 10a3 3 0 0 0 4 4"/></symbol>
+  <symbol id="i-sparkle" viewBox="0 0 24 24"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3z"/><path d="M19 17l.7 1.8L21.5 19.5l-1.8.7L19 22l-.7-1.8-1.8-.7 1.8-.7L19 17z"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+  <symbol id="i-zoom" viewBox="0 0 24 24"><path d="M8 3H3v5M16 3h5v5M16 21h5v-5M8 21H3v-5"/></symbol>
+  <symbol id="i-signal" viewBox="0 0 24 24"><path d="M3 20h2v-4H3zM8 20h2V12H8zM13 20h2V8h-2zM18 20h2V4h-2z"/></symbol>
+  <symbol id="i-wifi" viewBox="0 0 24 24"><path d="M2 8a16 16 0 0 1 20 0M5.5 12a11 11 0 0 1 13 0M9 15.5a6 6 0 0 1 6 0"/><circle cx="12" cy="19" r="1"/></symbol>
+  <symbol id="i-battery" viewBox="0 0 24 24"><rect x="2" y="7" width="17" height="10" rx="2"/><path d="M21 10v4"/><rect x="4" y="9" width="11" height="6" rx="1"/></symbol>
+</defs></svg>
+
+<!-- ============ 顶部说明 ============ -->
+<header class="stage">
+  <div class="stage-top">
+    <div class="brand">
+      <span class="badge">设计效果图 · 非真实产品 · 仅供样式确认</span>
+      <h1>倒数日 <span class="dot">·</span> 亲密日记</h1>
+      <p>一个把「重要日子」和「亲密日常」都温柔收好的私密生活记录 App。下方为 10 张手机界面效果图，点击任意手机可放大查看细节。</p>
+    </div>
+    <div>
+      <div class="swatches">
+        <div class="sw"><i style="background:#E8879B"></i><b>玫瑰粉 #E8879B</b></div>
+        <div class="sw"><i style="background:#EC8A9E"></i><b>暖珊瑚 #EC8A9E</b></div>
+        <div class="sw"><i style="background:#F5B895"></i><b>杏色 #F5B895</b></div>
+        <div class="sw"><i style="background:#D9B382"></i><b>香槟金 #D9B382</b></div>
+        <div class="sw"><i style="background:#A8D5C2"></i><b>薄荷绿 #A8D5C2</b></div>
+        <div class="sw"><i style="background:#FDF8F5"></i><b>奶油白 #FDF8F5</b></div>
+      </div>
+      <div class="hint-line"><svg class="icon icon-sm icon-fill"><use href="#i-lock"/></svg>全站锁形图标统一表示「私密 / 安全」语义</div>
+    </div>
+  </div>
+  <nav class="navchips" aria-label="页面导航">
+    <button class="navchip primary" data-goto="p1">01 倒数日列表</button>
+    <button class="navchip" data-goto="p2">02 新建倒数日</button>
+    <button class="navchip" data-goto="p3">03 日记首页</button>
+    <button class="navchip" data-goto="p4">04 新建记录</button>
+    <button class="navchip" data-goto="p5">05 统计</button>
+    <button class="navchip" data-goto="p6">06 设置</button>
+    <button class="navchip" data-goto="p7">07 应用锁</button>
+    <button class="navchip" data-goto="p8">08 倒数日详情</button>
+    <button class="navchip" data-goto="p9">09 记录详情</button>
+    <button class="navchip" data-goto="p10">10 数据导出</button>
+  </nav>
+</header>
+
+<main class="gallery">
+
+<!-- ========== P1 倒数日列表页 ========== -->
+<section class="gallery-item" id="p1">
+  <div class="card-head"><span class="card-num">01</span><span class="card-title">倒数日列表页（首页）</span><button class="zoom-btn">放大查看</button></div>
+  <div class="phone"><div class="notch"></div>
+    <div class="screen">
+      <div class="statusbar"><span>9:41</span><span class="sb-right"><svg class="icon icon-xs icon-fill"><use href="#i-signal"/></svg><svg class="icon icon-xs"><use href="#i-wifi"/></svg><svg class="icon icon-xs"><use href="#i-battery"/></svg></span></div>
+      <div class="sc-head">
+        <div><h2 class="sc-title">早上好，亲爱的 <svg class="icon icon-sm" style="color:#D9B382;vertical-align:-2px"><use href="#i-sun"/></svg></h2><p class="sc-sub">2026年11月19日 · 星期四</p></div>
+        <button class="icon-btn"><svg class="icon icon-sm"><use href="#i-bell"/></svg></button>
+      </div>
+      <div class="sc-body">
+        <div class="hero">
+          <span class="hero-tag"><svg class="icon icon-xs icon-fill"><use href="#i-heart"/></svg> 置顶 · 正数日</span>
+          <div style="display:flex;align-items:flex-end;gap:6px;margin:10px 0 3px;position:relative;z-index:1"><span style="font-size:12px;opacity:.9;padding-bottom:8px">在一起第</span><span class="big">1000</span><span style="font-size:14px;padding-bottom:10px">天</span></div>
+          <div style="font-size:10.5px;opacity:.88;position:relative;z-index:1">自 2024年2月22日 · 已温柔走过 2 年 9 个月</div>
+        </div>
+        <div class="sec-title"><b>我的倒数日</b><span>共 12 个 · 长按可置顶</span></div>
+        <div class="filter-tabs">
+          <button class="f-tab active" data-filter="all">全部</button>
+          <button class="f-tab" data-filter="life">生活</button>
+          <button class="f-tab" data-filter="work">工作</button>
+          <button class="f-tab" data-filter="festival">节日</button>
+          <button class="f-tab" data-filter="anniv">纪念日</button>
+        </div>
+        <div class="cd-list">
+          <div class="cd-item pin" data-cat="anniv"><div class="cd-ico" style="background:#FBE4E9;color:var(--rose)"><svg class="icon icon-sm icon-fill"><use href="#i-heart"/></svg></div><div class="cd-main"><div class="cd-name">结婚纪念日</div><div class="cd-date">2027年5月20日 · 星期四</div></div><div class="cd-num"><b>182</b><span>还剩 · 置顶</span></div></div>
+          <div class="cd-item" data-cat="life"><div class="cd-ico" style="background:#FDF0E6;color:var(--apricot)"><svg class="icon icon-sm"><use href="#i-calendar"/></svg></div><div class="cd-main"><div class="cd-name">妈妈生日</div><div class="cd-date">2026年12月15日 · 星期二</div></div><div class="cd-num"><b>26</b><span>还剩</span></div></div>
+          <div class="cd-item" data-cat="work"><div class="cd-ico" style="background:#F7EFDF;color:var(--champagne)"><svg class="icon icon-sm"><use href="#i-clock"/></svg></div><div class="cd-main"><div class="cd-name">研究生初试</div><div class="cd-date">2026年12月19日 · 星期六</div></div><div class="cd-num"><b>30</b><span>还剩</span></div></div>
+          <div class="cd-item" data-cat="festival"><div class="cd-ico" style="background:#FBE4E9;color:var(--rose)"><svg class="icon icon-sm"><use href="#i-sparkle"/></svg></div><div class="cd-main"><div class="cd-name">一起看新年烟花</div><div class="cd-date">2027年1月1日 · 星期五</div></div><div class="cd-num"><b>43</b><span>还剩</span></div></div>
+          <div class="cd-item" data-cat="anniv"><div class="cd-ico" style="background:#E7F4EE;color:#6BA98D"><svg class="icon icon-sm"><use href="#i-check"/></svg></div><div class="cd-main"><div class="cd-name">恋爱一百天</div><div class="cd-date">2024年5月31日 · 星期五</div></div><div class="cd-num mint"><b>100</b><span>已过</span></div></div>
+        </div>
+        <div style="height:6px"></div>
+      </div>
+      <button class="fab" data-nozoom><svg class="icon"><use href="#i-plus"/></svg></button>
+      <nav class="tabbar">
+        <button class="tab active" data-goto="p1"><svg class="icon"><use href="#i-calendar"/></svg><span>倒数日</span></button>
+        <button class="tab" data-goto="p3"><svg class="icon"><use href="#i-heart"/></svg><span>日记</span></button>
+        <button class="tab" data-goto="p5"><svg class="icon"><use href="#i-chart"/></svg><span>统计</span></button>
+        <button class="tab" data-goto="p6"><svg class="icon"><use href="#i-user"/></svg><span>我的</span></button>
+      </nav>
+    </div>
+  </div>
+  <p class="card-caption">顶部问候 + 渐变天数大卡；置顶条目强调、正数日使用薄荷绿；分类标签可筛选，右下角悬浮新建。</p>
+</section>
+
+<!-- ========== P2 新建/编辑倒数日页 ========== -->
+<section class="gallery-item" id="p2">
+  <div class="card-head"><span class="card-num">02</span><span class="card-title">新建 / 编辑倒数日</span><button class="zoom-btn">放大查看</button></div>
+  <div class="phone"><div class="notch"></div>
+    <div class="screen">
+      <div class="statusbar"><span>9:41</span><span class="sb-right"><svg class="icon icon-xs icon-fill"><use href="#i-signal"/></svg><svg class="icon icon-xs"><use href="#i-wifi"/></svg><svg class="icon icon-xs"><use href="#i-battery"/></svg></span></div>
+      <div class="navbar"><button class="icon-btn"><svg class="icon icon-sm"><use href="#i-arrow-left"/></svg></button><b>新建倒数日</b><button class="nav-act">保存</button></div>
+      <div class="sc-body">
+        <div class="field"><p class="label"><svg class="icon icon-xs"><use href="#i-heart"/></svg> 日子名称</p><input class="input" type="text" value="我们的纪念日" data-nozoom></div>
+        <div class="field"><p class="label"><svg class="icon icon-xs"><use href="#i-calendar"/></svg> 目标日期</p><div class="input" style="display:flex;align-items:center;justify-content:space-between">2027年5月20日 <svg class="icon icon-sm muted"><use href="#i-chevron-right"/></svg></div></div>
+        <div class="field"><p class="label">计时方式</p><div class="seg" data-single><button class="active" data-val="倒数">倒数 · 还剩</button><button data-val="正数">正数 · 已过</button></div></div>
+        <div class="field"><p class="label">分类</p><div class="chips" data-single><button class="chip" data-val="生活">生活</button><button class="chip" data-val="工作">工作</button><button class="chip" data-val="节日">节日</button><button class="chip active" data-val="纪念日">纪念日</button><button class="chip" data-val="自定义">+ 自定义</button></div></div>
+        <div class="field"><p class="label"><svg class="icon icon-xs"><use href="#i-palette"/></svg> 主题色</p><div class="color-row" data-single>
+          <div class="color-dot active" data-val="玫瑰粉" style="background:#E8879B"><svg class="icon"><use href="#i-check"/></svg></div>
+          <div class="color-dot" data-val="暖珊瑚" style="background:#EC8A9E"><svg class="icon"><use href="#i-check"/></svg></div>
+          <div class="color-dot" data-val="杏色" style="background:#F5B895"><svg class="icon"><use href="#i-check"/></svg></div>
+          <div class="color-dot" data-val="香槟金" style="background:#D9B382"><svg class="icon"><use href="#i-check"/></svg></div>
+          <div class="color-dot" data-val="薄荷绿" style="background:#A8D5C2"><svg class="icon"><use href="#i-check"/></svg></div>
+          <div class="color-dot" data-val="奶油白" style="background:#EBDAD5;color:var(--text)"><svg class="icon"><use href="#i-check"/></svg></div>
+        </div></div>
+        <div class="card" style="padding:4px 12px;margin-bottom:12px">
+          <div class="switch-row"><span style="display:flex;align-items:center;gap:6px"><svg class="icon icon-sm" style="color:var(--rose)"><use href="#i-bell"/></svg>提前 7 天提醒</span><span class="switch on" data-toggle></span></div>
+          <div class="switch-row" style="border-top:1px solid #F7EFED"><span style="display:flex;align-items:center;gap:6px"><svg class="icon icon-sm" style="color:var(--rose)"><use href="#i-sparkle"/></svg>显示在首页置顶</span><span class="switch on" data-toggle></span></div>
+        </div>
+        <button class="save-btn">保存这个日子</button>
+        <div class="privacy-note"><svg class="icon icon-xs"><use href="#i-lock"/></svg>倒数日仅保存在你的设备本地</div>
+      </div>
+    </div>
+  </div>
+  <p class="card-caption">标题 / 日期 / 倒数或正数 / 分类 / 主题色 / 提醒开关；保存按钮为玫瑰粉渐变主操作。</p>
+</section>
+
+<!-- ========== P3 日记首页 ========== -->
+<section class="gallery-item" id="p3">
+  <div class="card-head"><span class="card-num">03</span><span class="card-title">日记首页（日历 / 时间轴）</span><button class="zoom-btn">放大查看</button></div>
+  <div class="phone"><div class="notch"></div>
+    <div class="screen">
+      <div class="statusbar"><span>9:41</span><span class="sb-right"><svg class="icon icon-xs icon-fill"><use href="#i-signal"/></svg><svg class="icon icon-xs"><use href="#i-wifi"/></svg><svg class="icon icon-xs"><use href="#i-battery"/></svg></span></div>
+      <div class="sc-head">
+        <div><h2 class="sc-title">亲密时光 <svg class="icon icon-sm" style="color:var(--rose);vertical-align:-2px"><use href="#i-lock"/></svg></h2><p class="sc-sub">只属于你们的小确幸 · 已加密</p></div>
+        <button class="icon-btn"><svg class="icon icon-sm"><use href="#i-settings"/></svg></button>
+      </div>
+      <div class="sc-body" data-view-wrap>
+        <div class="seg" data-view-toggle style="margin-bottom:12px"><button class="active" data-view="calendar">日历视图</button><button data-view="timeline">时间轴</button></div>
+        <div data-panel="calendar">
+          <div class="month-nav"><button class="icon-btn" style="width:26px;height:26px"><svg class="icon icon-xs"><use href="#i-chevron-left"/></svg></button><b>2026年11月</b><button class="icon-btn" style="width:26px;height:26px"><svg class="icon icon-xs"><use href="#i-chevron-right"/></svg></button></div>
+          <div class="cal-grid" id="calGrid">
+            <div class="cal-w">日</div><div class="cal-w">一</div><div class="cal-w">二</div><div class="cal-w">三</div><div class="cal-w">四</div><div class="cal-w">五</div><div class="cal-w">六</div>
+            <button class="cal-day" data-date="11月1日">1</button><button class="cal-day" data-date="11月2日">2</button><button class="cal-day" data-date="11月3日" data-count="1">3<i class="mark"></i></button><button class="cal-day" data-date="11月4日">4</button><button class="cal-day" data-date="11月5日">5</button><button class="cal-day" data-date="11月6日">6</button><button class="cal-day" data-date="11月7日" data-count="1">7<i class="mark"></i></button>
+            <button class="cal-day" data-date="11月8日">8</button><button class="cal-day" data-date="11月9日">9</button><button class="cal-day" data-date="11月10日">10</button><button class="cal-day" data-date="11月11日">11</button><button class="cal-day" data-date="11月12日" data-count="2">12<i class="mark"></i></button><button class="cal-day" data-date="11月13日">13</button><button class="cal-day" data-date="11月14日">14</button>
+            <button class="cal-day" data-date="11月15日">15</button><button class="cal-day" data-date="11月16日" data-count="1">16<i class="mark"></i></button><button class="cal-day" data-date="11月17日">17</button><button class="cal-day" data-date="11月18日">18</button><button class="cal-day today selected" data-date="11月19日" data-count="1">19<i class="mark"></i></button><button class="cal-day" data-date="11月20日">20</button><button class="cal-day" data-date="11月21日">21</button>
+            <button class="cal-day" data-date="11月22日">22</button><button class="cal-day" data-date="11月23日" data-count="1">23<i class="mark"></i></button><button class="cal-day" data-date="11月24日">24</button><button class="cal-day" data-date="11月25日">25</button><button class="cal-day" data-date="11月26日" data-count="1">26<i class="mark"></i></button><button class="cal-day" data-date="11月27日">27</button><button class="cal-day" data-date="11月28日" data-count="1">28<i class="mark"></i></button>
+            <button class="cal-day" data-date="11月29日">29</button><button class="cal-day" data-date="11月30日">30</button><button class="cal-day dim">1</button><button class="cal-day dim">2</button><button class="cal-day dim">3</button><button class="cal-day dim">4</button><button class="cal-day dim">5</button>
+          </div>
+          <div class="sec-title"><b id="calSelectedInfo">11月19日 · 已记录 1 次</b><span>点日期查看详情</span></div>
+        </div>
+        <div data-panel="timeline" style="display:none">
+          <div class="tl-item"><div class="tl-date"><b>19</b><span>周四</span></div><div class="tl-card"><b>温柔的一晚 · 32 分钟</b><p>🥰 甜蜜 · 居家 · 一点小惊喜</p></div></div>
+          <div class="tl-item"><div class="tl-date"><b>16</b><span>周一</span></div><div class="tl-card"><b>久违的陪伴 · 28 分钟</b><p>😊 开心 · 纪念日</p></div></div>
+          <div class="tl-item"><div class="tl-date"><b>12</b><span>周四</span></div><div class="tl-card"><b>周末慢时光 · 45 分钟</b><p>😌 放松 · 居家</p></div></div>
+          <div class="tl-item"><div class="tl-date"><b>07</b><span>周六</span></div><div class="tl-card"><b>小小的浪漫 · 25 分钟</b><p>🥰 甜蜜 · 浪漫</p></div></div>
+        </div>
+        <div class="card" style="margin-top:10px;display:flex;align-items:center;gap:10px;background:linear-gradient(110deg,#FFF4F1,#FFF9F6)">
+          <div class="cd-ico" style="background:#FBE4E9;color:var(--rose)"><svg class="icon icon-sm icon-fill"><use href="#i-heart"/></svg></div>
+          <div style="flex:1"><b style="font-size:12px">本月已记录 8 次</b><div class="tiny muted">比上月多 2 次，继续保持温柔呀</div></div>
+          <svg class="icon icon-sm muted"><use href="#i-chevron-right"/></svg>
+        </div>
+        <button class="save-btn" style="margin-top:11px"><svg class="icon icon-sm" style="vertical-align:-3px;margin-right:4px"><use href="#i-plus"/></svg>记录一次</button>
+        <div class="privacy-note"><svg class="icon icon-xs"><use href="#i-lock"/></svg>记录默认本地保存，不上传云端</div>
+      </div>
+      <nav class="tabbar">
+        <button class="tab" data-goto="p1"><svg class="icon"><use href="#i-calendar"/></svg><span>倒数日</span></button>
+        <button class="tab active" data-goto="p3"><svg class="icon"><use href="#i-heart"/></svg><span>日记</span></button>
+        <button class="tab" data-goto="p5"><svg class="icon"><use href="#i-chart"/></svg><span>统计</span></button>
+        <button class="tab" data-goto="p6"><svg class="icon"><use href="#i-user"/></svg><span>我的</span></button>
+      </nav>
+    </div>
+  </div>
+  <p class="card-caption">月历高亮已记录日期（小红点），今天强调；可切换时间轴；主按钮「记录一次」突出快捷。</p>
+</section>
+
+<!-- ========== P4 新建记录页 ========== -->
+<section class="gallery-item" id="p4">
+  <div class="card-head"><span class="card-num">04</span><span class="card-title">新建记录页</span><button class="zoom-btn">放大查看</button></div>
+  <div class="phone"><div class="notch"></div>
+    <div class="screen">
+      <div class="statusbar"><span>9:41</span><span class="sb-right"><svg class="icon icon-xs icon-fill"><use href="#i-signal"/></svg><svg class="icon icon-xs"><use href="#i-wifi"/></svg><svg class="icon icon-xs"><use href="#i-battery"/></svg></span></div>
+      <div class="navbar"><button class="nav-act" style="color:var(--muted)">取消</button><b>记录一次</b><button class="nav-act">保存</button></div>
+      <div class="sc-body">
+        <div class="card" style="display:flex;align-items:center;gap:10px;margin-bottom:13px;background:linear-gradient(110deg,#FFF1F3,#FFF9F6)">
+          <div class="cd-ico" style="background:#FBE4E9;color:var(--rose)"><svg class="icon icon-sm"><use href="#i-calendar"/></svg></div>
+          <div style="flex:1"><div class="tiny muted">日期</div><b style="font-size:12.5px">2026年11月19日 · 星期四</b></div>
+          <svg class="icon icon-sm muted"><use href="#i-chevron-right"/></svg>
+        </div>
+        <div class="field"><p class="label"><svg class="icon icon-xs"><use href="#i-clock"/></svg> 亲密时长</p>
+          <div class="duration-row chips" data-single><button class="chip" data-val="15分钟">15 分钟</button><button class="chip active" data-val="30分钟">30 分钟</button><button class="chip" data-val="45分钟">45 分钟</button><button class="chip" data-val="60分钟">60 分钟</button><button class="chip" data-val="自定义">自定义</button></div>
+        </div>
+        <div class="field"><p class="label"><svg class="icon icon-xs"><use href="#i-heart"/></svg> 此刻心情</p>
+          <div class="moods" data-single>
+            <button class="mood" data-val="开心"><span class="em">😊</span><span class="lb">开心</span></button>
+            <button class="mood" data-val="放松"><span class="em">😌</span><span class="lb">放松</span></button>
+            <button class="mood active" data-val="甜蜜"><span class="em">🥰</span><span class="lb">甜蜜</span></button>
+            <button class="mood" data-val="慵懒"><span class="em">😴</span><span class="lb">慵懒</span></button>
+            <button class="mood" data-val="其他"><span class="em">✨</span><span class="lb">其他</span></button>
+          </div>
+        </div>
+        <div class="field"><p class="label">添加标签</p>
+          <div class="chips" data-multi><button class="chip active" data-val="居家">居家</button><button class="chip" data-val="旅行">旅行</button><button class="chip" data-val="纪念日">纪念日</button><button class="chip active" data-val="浪漫">浪漫</button><button class="chip" data-val="周末">周末</button><button class="chip" data-val="自定义">+ 自定义</button></div>
+        </div>
+        <div class="field"><p class="label">想说的话</p><textarea class="textarea" placeholder="记录此刻温柔的心情…" data-nozoom>今天是个温柔的日子，窗外下着小雨，我们窝在家里聊了很久。</textarea></div>
+        <button class="save-btn">保存这次记录</button>
+        <div class="privacy-note"><svg class="icon icon-xs"><use href="#i-lock"/></svg>内容仅你可见，并已加密保护</div>
+      </div>
+    </div>
+  </div>
+  <p class="card-caption">日期、时长、心情表情、标签与备注；三步即可完成记录，强调快捷与私密。</p>
+</section>
+
+<!-- ========== P5 统计页 ========== -->
+<section class="gallery-item" id="p5">
+  <div class="card-head"><span class="card-num">05</span><span class="card-title">统计页</span><button class="zoom-btn">放大查看</button></div>
+  <div class="phone"><div class="notch"></div>
+    <div class="screen">
+      <div class="statusbar"><span>9:41</span><span class="sb-right"><svg class="icon icon-xs icon-fill"><use href="#i-signal"/></svg><svg class="icon icon-xs"><use href="#i-wifi"/></svg><svg class="icon icon-xs"><use href="#i-battery"/></svg></span></div>
+      <div class="sc-head"><div><h2 class="sc-title">统计</h2><p class="sc-sub">温柔地看见你们的日常规律</p></div><button class="icon-btn"><svg class="icon icon-sm"><use href="#i-info"/></svg></button></div>
+      <div class="sc-body">
+        <div class="month-nav" style="margin-bottom:10px"><button class="icon-btn" id="statPrev" style="width:26px;height:26px"><svg class="icon icon-xs"><use href="#i-chevron-left"/></svg></button><b id="statMonthLabel">2026年11月</b><button class="icon-btn" id="statNext" style="width:26px;height:26px"><svg class="icon icon-xs"><use href="#i-chevron-right"/></svg></button></div>
+        <div class="big-stat">
+          <div class="tiny" style="opacity:.8">本月亲密时光</div>
+          <div style="display:flex;align-items:flex-end;gap:7px;margin:4px 0 8px;position:relative;z-index:1"><span class="n" id="statCount">8</span><span style="font-size:13px;padding-bottom:7px">次</span><span class="delta" style="margin-bottom:8px" id="statDelta">+2 ↑</span></div>
+          <div class="tiny" style="opacity:.8;position:relative;z-index:1">较上月 · 平均每周约 2 次</div>
+        </div>
+        <div class="sec-title"><b>近 6 个月趋势</b><span>单位：次</span></div>
+        <div class="card">
+          <div class="chart" id="statChart">
+            <div class="bar-wrap"><div class="bar" style="height:50px"></div><span>6月</span></div>
+            <div class="bar-wrap"><div class="bar" style="height:66px"></div><span>7月</span></div>
+            <div class="bar-wrap"><div class="bar" style="height:58px"></div><span>8月</span></div>
+            <div class="bar-wrap"><div class="bar" style="height:82px"></div><span>9月</span></div>
+            <div class="bar-wrap"><div class="bar" style="height:58px"></div><span>10月</span></div>
+            <div class="bar-wrap"><div class="bar" style="height:74px"></div><span>11月</span></div>
+          </div>
+        </div>
+        <div class="sec-title"><b>心情分布</b><span>本月</span></div>
+        <div class="card donut-wrap">
+          <div class="donut" id="statRing"><div class="donut-c">心情</div></div>
+          <div class="legend">
+            <div><i style="background:var(--rose)"></i>甜蜜 <b id="statLegend1">50%</b></div>
+            <div><i style="background:var(--apricot)"></i>放松 <b id="statLegend2">25%</b></div>
+            <div><i style="background:var(--mint)"></i>开心 <b id="statLegend3">25%</b></div>
+          </div>
+        </div>
+        <div class="card" style="margin-top:11px;display:flex;align-items:center;gap:9px;background:linear-gradient(110deg,#F1F8F4,#FDF9F5)">
+          <div class="cd-ico" style="background:#E1F1E9;color:#6BA98D"><svg class="icon icon-sm"><use href="#i-sparkle"/></svg></div>
+          <div><b style="font-size:11.5px">小发现 · 高频时段</b><div class="tiny muted">你们最常在周末的夜晚相伴</div></div>
+        </div>
+      </div>
+      <nav class="tabbar">
+        <button class="tab" data-goto="p1"><svg class="icon"><use href="#i-calendar"/></svg><span>倒数日</span></button>
+        <button class="tab" data-goto="p3"><svg class="icon"><use href="#i-heart"/></svg><span>日记</span></button>
+        <button class="tab active" data-goto="p5"><svg class="icon"><use href="#i-chart"/></svg><span>统计</span></button>
+        <button class="tab" data-goto="p6"><svg class="icon"><use href="#i-user"/></svg><span>我的</span></button>
+      </nav>
+    </div>
+  </div>
+  <p class="card-caption">本月大数字、近 6 月柱状图、心情环形图与图例；左右箭头可切换月份数据。</p>
+</section>
+
+<!-- ========== P6 设置页 ========== -->
+<section class="gallery-item" id="p6">
+  <div class="card-head"><span class="card-num">06</span><span class="card-title">设置页（我的）</span><button class="zoom-btn">放大查看</button></div>
+  <div class="phone"><div class="notch"></div>
+    <div class="screen">
+      <div class="statusbar"><span>9:41</span><span class="sb-right"><svg class="icon icon-xs icon-fill"><use href="#i-signal"/></svg><svg class="icon icon-xs"><use href="#i-wifi"/></svg><svg class="icon icon-xs"><use href="#i-battery"/></svg></span></div>
+      <div class="sc-head"><div><h2 class="sc-title">我的</h2><p class="sc-sub">把私密好好收起来</p></div><button class="icon-btn"><svg class="icon icon-sm"><use href="#i-settings"/></svg></button></div>
+      <div class="sc-body">
+        <div class="profile">
+          <div class="avatar"><svg class="icon icon-lg icon-fill"><use href="#i-heart"/></svg></div>
+          <div style="flex:1"><b style="font-size:14px">亲爱的你</b><div class="tiny muted" style="display:flex;align-items:center;gap:4px;margin-top:2px"><svg class="icon icon-xs"><use href="#i-lock"/></svg>数据仅存于本机 · 私密安全</div></div>
+          <svg class="icon icon-sm muted"><use href="#i-chevron-right"/></svg>
+        </div>
+        <div class="group-title">隐私与安全</div>
+        <div class="set-list">
+          <div class="set-row" data-goto="p7" style="cursor:pointer"><div class="set-ico"><svg class="icon icon-sm"><use href="#i-lock"/></svg></div><div class="txt"><b>应用锁</b><div class="sub">已开启 · 指纹 / 密码解锁</div></div><span class="switch on" data-toggle></span></div>
+          <div class="set-row"><div class="set-ico" style="background:#EEF6F1;color:#6BA98D"><svg class="icon icon-sm"><use href="#i-eye-off"/></svg></div><div class="txt"><b>隐私模式</b><div class="sub">一键隐藏敏感内容</div></div><svg class="icon icon-xs muted"><use href="#i-chevron-right"/></svg></div>
+          <div class="set-row"><div class="set-ico"><svg class="icon icon-sm"><use href="#i-shield"/></svg></div><div class="txt"><b>找回密码提示</b><div class="sub">设置密保问题与安全邮箱</div></div><svg class="icon icon-xs muted"><use href="#i-chevron-right"/></svg></div>
+        </div>
+        <div class="group-title">数据管理</div>
+        <div class="set-list">
+          <div class="set-row" data-goto="p10" style="cursor:pointer"><div class="set-ico" style="background:#FDF2E4;color:var(--champagne)"><svg class="icon icon-sm"><use href="#i-download"/></svg></div><div class="txt"><b>数据导出与备份</b><div class="sub">加密导出，换机不丢失</div></div><svg class="icon icon-xs muted"><use href="#i-chevron-right"/></svg></div>
+          <div class="set-row"><div class="set-ico" style="background:#FDF2E4;color:var(--champagne)"><svg class="icon icon-sm"><use href="#i-database"/></svg></div><div class="txt"><b>本地存储</b><div class="sub">已使用 2.3 MB</div></div><span class="val">仅本机</span></div>
+          <div class="set-row"><div class="set-ico" style="background:#FDECEE;color:#C9707E"><svg class="icon icon-sm"><use href="#i-trash"/></svg></div><div class="txt"><b>清空所有数据</b><div class="sub">不可恢复，请谨慎操作</div></div><svg class="icon icon-xs muted"><use href="#i-chevron-right"/></svg></div>
+        </div>
+        <div class="group-title">关于</div>
+        <div class="set-list">
+          <div class="set-row"><div class="set-ico"><svg class="icon icon-sm"><use href="#i-heart"/></svg></div><div class="txt"><b>关于我们</b></div><svg class="icon icon-xs muted"><use href="#i-chevron-right"/></svg></div>
+          <div class="set-row"><div class="set-ico"><svg class="icon icon-sm"><use href="#i-info"/></svg></div><div class="txt"><b>用户协议与隐私政策</b></div><svg class="icon icon-xs muted"><use href="#i-chevron-right"/></svg></div>
+          <div class="set-row"><div class="set-ico"><svg class="icon icon-sm"><use href="#i-sparkle"/></svg></div><div class="txt"><b>当前版本</b></div><span class="val">v1.0.0</span></div>
+        </div>
+      </div>
+      <nav class="tabbar">
+        <button class="tab" data-goto="p1"><svg class="icon"><use href="#i-calendar"/></svg><span>倒数日</span></button>
+        <button class="tab" data-goto="p3"><svg class="icon"><use href="#i-heart"/></svg><span>日记</span></button>
+        <button class="tab" data-goto="p5"><svg class="icon"><use href="#i-chart"/></svg><span>统计</span></button>
+        <button class="tab active" data-goto="p6"><svg class="icon"><use href="#i-user"/></svg><span>我的</span></button>
+      </nav>
+    </div>
+  </div>
+  <p class="card-caption">分组列表含隐私与安全 / 数据管理 / 关于；应用锁状态以开关与文案明确标识。</p>
+</section>
+
+<!-- ========== P7 应用锁 / 解锁页 ========== -->
+<section class="gallery-item" id="p7">
+  <div class="card-head"><span class="card-num">07</span><span class="card-title">应用锁 / 解锁页</span><button class="zoom-btn">放大查看</button></div>
+  <div class="phone"><div class="notch"></div>
+    <div class="screen lock-screen" id="lockScreen">
+      <div class="statusbar"><span>9:41</span><span class="sb-right"><svg class="icon icon-xs icon-fill"><use href="#i-signal"/></svg><svg class="icon icon-xs"><use href="#i-wifi"/></svg><svg class="icon icon-xs"><use href="#i-battery"/></svg></span></div>
+      <div class="sc-body">
+        <div class="lock-logo"><svg class="icon icon-xl icon-fill"><use href="#i-heart"/></svg></div>
+        <div style="font-size:18px;font-weight:800;margin-top:2px">欢迎回来</div>
+        <div class="tiny muted" style="margin-top:5px;max-width:230px">验证指纹或输入密码，守护你的私密时光</div>
+        <button class="fp-btn" id="fpBtn"><svg class="icon" style="width:38px;height:38px"><use href="#i-fingerprint"/></svg></button>
+        <div class="tiny" style="color:var(--rose);font-weight:700;margin-top:2px">轻触指纹解锁</div>
+        <div class="pwd-dots" style="margin-top:16px"><span class="pwd-dot"></span><span class="pwd-dot"></span><span class="pwd-dot"></span><span class="pwd-dot"></span></div>
+        <div class="keypad">
+          <button class="key key-num" data-num="1">1</button><button class="key key-num" data-num="2">2</button><button class="key key-num" data-num="3">3</button>
+          <button class="key key-num" data-num="4">4</button><button class="key key-num" data-num="5">5</button><button class="key key-num" data-num="6">6</button>
+          <button class="key key-num" data-num="7">7</button><button class="key key-num" data-num="8">8</button><button class="key key-num" data-num="9">9</button>
+          <button class="key fn" data-goto="p6">忘记密码？</button><button class="key key-num" data-num="0">0</button><button class="key fn key-del">删除</button>
+        </div>
+        <div class="lock-tip" id="lockHint"><svg class="icon icon-xs"><use href="#i-lock"/></svg>你的数据只会留在自己的设备上</div>
+      </div>
+    </div>
+  </div>
+  <p class="card-caption">Logo + 欢迎语 + 指纹识别 + 4 位数字键盘 + 找回提示；可点数字键或指纹体验解锁反馈。</p>
+</section>
+
+<!-- ========== P8 倒数日详情页（可选） ========== -->
+<section class="gallery-item optional" id="p8">
+  <div class="card-head"><span class="card-num">08</span><span class="card-title">倒数日详情页</span><button class="zoom-btn">放大查看</button></div>
+  <div class="phone"><div class="notch"></div>
+    <div class="screen">
+      <div class="statusbar"><span>9:41</span><span class="sb-right"><svg class="icon icon-xs icon-fill"><use href="#i-signal"/></svg><svg class="icon icon-xs"><use href="#i-wifi"/></svg><svg class="icon icon-xs"><use href="#i-battery"/></svg></span></div>
+      <div class="navbar"><button class="icon-btn"><svg class="icon icon-sm"><use href="#i-arrow-left"/></svg></button><b style="font-size:13px">日子详情</b><button class="icon-btn"><svg class="icon icon-sm"><use href="#i-share"/></svg></button></div>
+      <div class="sc-body">
+        <div class="detail-hero">
+          <span class="hero-tag" style="position:relative;z-index:1"><svg class="icon icon-xs icon-fill"><use href="#i-heart"/></svg> 纪念日 · 置顶</span>
+          <div style="font-size:12px;opacity:.9;margin:12px 0 2px;position:relative;z-index:1">距离我们的结婚纪念日还有</div>
+          <div class="n" style="position:relative;z-index:1">182 <span style="font-size:18px;font-weight:600">天</span></div>
+          <div class="progress"><i></i></div>
+          <div class="tiny" style="opacity:.85;margin-top:7px;position:relative;z-index:1">2026 年已走过 76%</div>
+        </div>
+        <div class="sec-title"><b>日子信息</b></div>
+        <div class="info-grid">
+          <div class="info-cell"><span>目标日期</span><b>2027年5月20日</b></div>
+          <div class="info-cell"><span>星期</span><b>星期四</b></div>
+          <div class="info-cell"><span>分类</span><b>纪念日</b></div>
+          <div class="info-cell"><span>提醒</span><b>提前 7 天</b></div>
+        </div>
+        <div class="card" style="margin-top:11px">
+          <b style="font-size:12px">写给这天</b>
+          <p class="tiny muted" style="margin:6px 0 0;line-height:1.6">愿往后的每一个日子，都能与你并肩。已一起走过 1000 天，未来还有更多值得期待。</p>
+        </div>
+        <div class="btn-row"><button class="btn-half primary"><svg class="icon icon-xs" style="vertical-align:-2px;margin-right:3px"><use href="#i-edit"/></svg>编辑</button><button class="btn-half danger"><svg class="icon icon-xs" style="vertical-align:-2px;margin-right:3px"><use href="#i-trash"/></svg>删除</button></div>
+      </div>
+    </div>
+  </div>
+  <p class="card-caption">沉浸式主题背景 + 大天数 + 进度条 + 编辑 / 删除 / 分享入口。</p>
+</section>
+
+<!-- ========== P9 记录详情页（可选） ========== -->
+<section class="gallery-item optional" id="p9">
+  <div class="card-head"><span class="card-num">09</span><span class="card-title">记录详情页</span><button class="zoom-btn">放大查看</button></div>
+  <div class="phone"><div class="notch"></div>
+    <div class="screen">
+      <div class="statusbar"><span>9:41</span><span class="sb-right"><svg class="icon icon-xs icon-fill"><use href="#i-signal"/></svg><svg class="icon icon-xs"><use href="#i-wifi"/></svg><svg class="icon icon-xs"><use href="#i-battery"/></svg></span></div>
+      <div class="navbar"><button class="icon-btn"><svg class="icon icon-sm"><use href="#i-arrow-left"/></svg></button><b>记录详情</b><button class="icon-btn"><svg class="icon icon-sm"><use href="#i-edit"/></svg></button></div>
+      <div class="sc-body">
+        <div class="card" style="text-align:center;background:linear-gradient(140deg,#FFF1F3,#FFF9F6)">
+          <div style="font-size:36px;line-height:1.3">🥰</div>
+          <b style="font-size:13px">温柔的一晚</b>
+          <div class="tiny muted" style="margin-top:3px">2026年11月19日 · 星期四</div>
+        </div>
+        <div class="info-grid" style="margin-top:11px">
+          <div class="info-cell"><span>亲密时长</span><b>32 分钟</b></div>
+          <div class="info-cell"><span>此刻心情</span><b>🥰 甜蜜</b></div>
+        </div>
+        <div class="sec-title"><b>标签</b></div>
+        <div class="chips"><span class="chip active" style="cursor:default">居家</span><span class="chip active" style="cursor:default">浪漫</span></div>
+        <div class="sec-title"><b>想说的话</b></div>
+        <div class="card"><p class="tiny" style="margin:0;line-height:1.8;color:var(--text)">今天是个温柔的日子，窗外下着小雨，我们窝在家里聊了很久。这样平淡又甜蜜的时光，值得被好好收藏。</p></div>
+        <div class="privacy-note" style="margin-top:12px"><svg class="icon icon-xs"><use href="#i-lock"/></svg>这条记录仅你可见，已加密保存</div>
+        <div class="btn-row"><button class="btn-half primary"><svg class="icon icon-xs" style="vertical-align:-2px;margin-right:3px"><use href="#i-edit"/></svg>编辑记录</button><button class="btn-half danger"><svg class="icon icon-xs" style="vertical-align:-2px;margin-right:3px"><use href="#i-trash"/></svg>删除记录</button></div>
+      </div>
+    </div>
+  </div>
+  <p class="card-caption">完整记录信息与心情 / 标签展示，提供编辑与删除操作，底部强化私密提示。</p>
+</section>
+
+<!-- ========== P10 数据导出/备份页（可选） ========== -->
+<section class="gallery-item optional" id="p10">
+  <div class="card-head"><span class="card-num">10</span><span class="card-title">数据导出 / 备份页</span><button class="zoom-btn">放大查看</button></div>
+  <div class="phone"><div class="notch"></div>
+    <div class="screen">
+      <div class="statusbar"><span>9:41</span><span class="sb-right"><svg class="icon icon-xs icon-fill"><use href="#i-signal"/></svg><svg class="icon icon-xs"><use href="#i-wifi"/></svg><svg class="icon icon-xs"><use href="#i-battery"/></svg></span></div>
+      <div class="navbar"><button class="icon-btn"><svg class="icon icon-sm"><use href="#i-arrow-left"/></svg></button><b>数据导出与备份</b><span style="width:30px"></span></div>
+      <div class="sc-body">
+        <div class="card" style="background:linear-gradient(120deg,#EEF6F1,#FDF9F5);display:flex;gap:10px;align-items:flex-start">
+          <div class="cd-ico" style="background:#E1F1E9;color:#6BA98D;flex:none"><svg class="icon icon-sm"><use href="#i-shield"/></svg></div>
+          <div><b style="font-size:12px">安心备份，隐私不泄露</b><p class="tiny muted" style="margin:4px 0 0;line-height:1.6">所有数据默认只存在本机。导出的文件经过加密，请妥善保管密码。</p></div>
+        </div>
+        <div class="sec-title"><b>导出格式</b></div>
+        <div class="card" style="padding:4px 12px">
+          <div class="set-row"><span class="set-ico" style="background:#FDEFF1"><svg class="icon icon-sm"><use href="#i-lock"/></svg></span><div class="txt"><b>加密 ZIP 压缩包</b><div class="sub">推荐 · 含全部数据，需密码解压</div></div><span class="switch on" data-toggle-single></span></div>
+          <div class="set-row"><span class="set-ico" style="background:#FDF2E4"><svg class="icon icon-sm"><use href="#i-database"/></svg></span><div class="txt"><b>CSV 表格</b><div class="sub">便于查看与二次整理</div></div><span class="switch" data-toggle-single></span></div>
+          <div class="set-row"><span class="set-ico" style="background:#EEF6F1"><svg class="icon icon-sm"><use href="#i-calendar"/></svg></span><div class="txt"><b>JSON 文件</b><div class="sub">完整结构化备份</div></div><span class="switch" data-toggle-single></span></div>
+        </div>
+        <div class="sec-title"><b>包含内容</b></div>
+        <div class="chips" data-multi><button class="chip active" data-val="倒数日">倒数日 · 12 条</button><button class="chip active" data-val="亲密记录">亲密记录 · 86 条</button><button class="chip active" data-val="设置">应用设置</button></div>
+        <div class="card" style="margin-top:12px">
+          <b style="font-size:11.5px">安全提示</b>
+          <div class="tiny muted" style="line-height:1.9;margin-top:5px">· 请勿将备份文件存放在公共设备<br>· 建议设置独立且陌生的解压密码<br>· 导出后及时删除旧备份，避免混淆</div>
+        </div>
+        <button class="save-btn" style="margin-top:12px"><svg class="icon icon-sm" style="vertical-align:-3px;margin-right:4px"><use href="#i-download"/></svg>导出加密备份文件</button>
+      </div>
+    </div>
+  </div>
+  <p class="card-caption">格式选择、包含内容勾选、导出主按钮与安全提示；格式单选开关可切换。</p>
+</section>
+
+</main>
+
+<div class="footer">本文件为单文件 HTML 界面效果图原型 · 全部图标为内联 SVG · 无外部网络依赖 · 可直接在浏览器打开</div>
+
+<!-- ============ 放大预览弹层 ============ -->
+<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="页面放大预览">
+  <div class="lb-box">
+    <div class="lb-head"><span id="lightboxTitle">页面预览</span><button class="lb-close" id="lbClose"><svg class="icon icon-sm"><use href="#i-close"/></svg></button></div>
+    <div class="lb-phone"><div class="notch"></div><div id="lightboxScreen" class="screen"></div></div>
+    <div style="color:rgba(255,255,255,.75);font-size:11px">按 Esc 或点击空白处关闭</div>
+  </div>
+</div>
+
+<script>
+(function(){
+  'use strict';
+  const $ = function(sel, root){ return (root || document).querySelector(sel); };
+  const $$ = function(sel, root){ return Array.prototype.slice.call((root || document).querySelectorAll(sel)); };
+
+  /* 页面定位：顶部导航 / 底部 Tab / 设置项跳转 */
+  function focusCard(id){
+    const el = document.getElementById(id);
+    if(!el){ return; }
+    el.scrollIntoView({behavior:'smooth', block:'center'});
+    el.classList.add('flash');
+    window.setTimeout(function(){ el.classList.remove('flash'); }, 1500);
+  }
+  $$('[data-goto]').forEach(function(btn){
+    btn.addEventListener('click', function(e){
+      e.stopPropagation();
+      focusCard(btn.getAttribute('data-goto'));
+    });
+  });
+
+  /* 放大预览：点击卡片标题栏按钮或手机空白区域 */
+  const lightbox = $('#lightbox');
+  const lightboxScreen = $('#lightboxScreen');
+  const lightboxTitle = $('#lightboxTitle');
+  function openLightbox(card){
+    const src = card.querySelector('.screen');
+    if(!src){ return; }
+    lightboxScreen.innerHTML = src.outerHTML;
+    const clone = lightboxScreen.firstElementChild;
+    if(clone){
+      clone.removeAttribute('id');
+      $$('[id]', clone).forEach(function(n){ n.removeAttribute('id'); });
+    }
+    const title = card.querySelector('.card-title');
+    lightboxTitle.textContent = title ? title.textContent : '页面预览';
+    lightbox.classList.add('open');
+    document.body.style.overflow = 'hidden';
+  }
+  function closeLightbox(){
+    lightbox.classList.remove('open');
+    lightboxScreen.innerHTML = '';
+    document.body.style.overflow = '';
+  }
+  $$('.zoom-btn').forEach(function(btn){
+    btn.addEventListener('click', function(e){ e.stopPropagation(); openLightbox(btn.closest('.gallery-item')); });
+  });
+  $$('.phone').forEach(function(phone){
+    phone.addEventListener('click', function(e){
+      if(e.target.closest('button, input, textarea, [data-nozoom], [data-toggle], .switch')){ return; }
+      openLightbox(phone.closest('.gallery-item'));
+    });
+  });
+  $('#lbClose').addEventListener('click', closeLightbox);
+  lightbox.addEventListener('click', function(e){ if(e.target === lightbox){ closeLightbox(); } });
+  document.addEventListener('keydown', function(e){ if(e.key === 'Escape' && lightbox.classList.contains('open')){ closeLightbox(); } });
+
+  /* 通用单选组（倒数/正数、分类、颜色、时长、心情） */
+  $$('[data-single]').forEach(function(group){
+    group.addEventListener('click', function(e){
+      const item = e.target.closest('[data-val]');
+      if(!item){ return; }
+      e.stopPropagation();
+      $$('[data-val]', group).forEach(function(c){ c.classList.remove('active'); });
+      item.classList.add('active');
+    });
+  });
+
+  /* 通用多选组（标签、导出内容） */
+  $$('[data-multi]').forEach(function(group){
+    group.addEventListener('click', function(e){
+      const item = e.target.closest('[data-val]');
+      if(!item){ return; }
+      e.stopPropagation();
+      item.classList.toggle('active');
+    });
+  });
+
+  /* 开关切换 */
+  $$('[data-toggle]').forEach(function(sw){
+    sw.addEventListener('click', function(e){ e.stopPropagation(); sw.classList.toggle('on'); });
+  });
+  $$('[data-toggle-single]').forEach(function(sw){
+    sw.addEventListener('click', function(e){
+      e.stopPropagation();
+      const group = sw.closest('.set-list');
+      $$('[data-toggle-single]', group).forEach(function(s){ s.classList.remove('on'); });
+      sw.classList.add('on');
+    });
+  });
+
+  /* 倒数日首页分类筛选 */
+  const filterWrap = $('#p1 .filter-tabs');
+  if(filterWrap){
+    filterWrap.addEventListener('click', function(e){
+      const tab = e.target.closest('[data-filter]');
+      if(!tab){ return; }
+      e.stopPropagation();
+      $$('[data-filter]', filterWrap).forEach(function(t){ t.classList.toggle('active', t === tab); });
+      const filter = tab.getAttribute('data-filter');
+      $$('#p1 .cd-item').forEach(function(item){
+        item.style.display = (filter === 'all' || item.getAttribute('data-cat') === filter) ? '' : 'none';
+      });
+    });
+  }
+
+  /* 日历 / 时间轴视图切换 */
+  $$('[data-view-toggle]').forEach(function(seg){
+    seg.addEventListener('click', function(e){
+      const btn = e.target.closest('[data-view]');
+      if(!btn){ return; }
+      e.stopPropagation();
+      const wrap = seg.closest('[data-view-wrap]');
+      $$('[data-view]', seg).forEach(function(b){ b.classList.toggle('active', b === btn); });
+      const view = btn.getAttribute('data-view');
+      const cal = $('[data-panel="calendar"]', wrap);
+      const tl = $('[data-panel="timeline"]', wrap);
+      if(cal){ cal.style.display = view === 'calendar' ? '' : 'none'; }
+      if(tl){ tl.style.display = view === 'timeline' ? '' : 'none'; }
+    });
+  });
+
+  /* 日历点选 */
+  const calGrid = $('#calGrid');
+  if(calGrid){
+    calGrid.addEventListener('click', function(e){
+      const day = e.target.closest('.cal-day');
+      if(!day || day.classList.contains('dim')){ return; }
+      e.stopPropagation();
+      $$('.cal-day', calGrid).forEach(function(d){ d.classList.remove('selected'); });
+      day.classList.add('selected');
+      const info = $('#calSelectedInfo');
+      if(info){
+        const date = day.getAttribute('data-date') || '';
+        const count = day.getAttribute('data-count');
+        info.textContent = date + (count ? ' · 已记录 ' + count + ' 次' : ' · 暂无记录');
+      }
+    });
+  }
+
+  /* 解锁页：数字键盘与指纹 */
+  const lockScreen = $('#lockScreen');
+  if(lockScreen){
+    const dots = $$('.pwd-dot', lockScreen);
+    const hint = $('#lockHint');
+    let pwd = '';
+    function renderPwd(){ dots.forEach(function(d, i){ d.classList.toggle('filled', i < pwd.length); }); }
+    function unlock(){
+      if(hint){
+        hint.innerHTML = '<svg class="icon icon-xs"><use href="#i-check"/></svg>验证通过，正在进入…';
+        hint.style.color = '#6BA98D';
+      }
+      window.setTimeout(function(){
+        if(hint){
+          hint.innerHTML = '<svg class="icon icon-xs"><use href="#i-lock"/></svg>已解锁 · 欢迎回来';
+          hint.style.color = '';
+        }
+        pwd = ''; renderPwd();
+      }, 1000);
+    }
+    $$('.key-num', lockScreen).forEach(function(key){
+      key.addEventListener('click', function(e){
+        e.stopPropagation();
+        if(pwd.length < 4){ pwd += key.getAttribute('data-num'); }
+        renderPwd();
+        if(pwd.length === 4){ window.setTimeout(unlock, 180); }
+      });
+    });
+    const del = $('.key-del', lockScreen);
+    if(del){ del.addEventListener('click', function(e){ e.stopPropagation(); pwd = pwd.slice(0, -1); renderPwd(); }); }
+    const fp = $('#fpBtn', lockScreen);
+    if(fp){ fp.addEventListener('click', function(e){ e.stopPropagation(); pwd = '1234'; renderPwd(); unlock(); }); }
+  }
+
+  /* 保存按钮轻反馈（仅原型演示，无真实业务逻辑） */
+  $$('.save-btn').forEach(function(btn){
+    btn.addEventListener('click', function(e){
+      e.stopPropagation();
+      if(btn.classList.contains('saved')){ return; }
+      const old = btn.innerHTML;
+      btn.innerHTML = '<svg class="icon icon-sm" style="vertical-align:-3px;margin-right:4px"><use href="#i-check"/></svg>已保存';
+      btn.classList.add('saved');
+      window.setTimeout(function(){ btn.innerHTML = old; btn.classList.remove('saved'); }, 1600);
+    });
+  });
+
+  /* 统计页月份切换 */
+  const statSets = [
+    {label:'2026年9月', count:9, delta:'+3 ↑', p1:56, p2:22, p3:22, bars:[5,7,6,9,7,9]},
+    {label:'2026年10月', count:6, delta:'-3 ↓', p1:50, p2:33, p3:17, bars:[5,7,6,9,6,6]},
+    {label:'2026年11月', count:8, delta:'+2 ↑', p1:50, p2:25, p3:25, bars:[5,7,6,9,6,8]}
+  ];
+  let statIdx = 2;
+  function renderStat(){
+    const d = statSets[statIdx];
+    const label = $('#statMonthLabel'); if(label){ label.textContent = d.label; }
+    const count = $('#statCount'); if(count){ count.textContent = d.count; }
+    const delta = $('#statDelta'); if(delta){ delta.textContent = d.delta; }
+    const ring = $('#statRing');
+    if(ring){ ring.style.background = 'conic-gradient(var(--rose) 0 ' + d.p1 + '%, var(--apricot) ' + d.p1 + '% ' + (d.p1 + d.p2) + '%, var(--mint) ' + (d.p1 + d.p2) + '% 100%)'; }
+    const l1 = $('#statLegend1'); if(l1){ l1.textContent = d.p1 + '%'; }
+    const l2 = $('#statLegend2'); if(l2){ l2.textContent = d.p2 + '%'; }
+    const l3 = $('#statLegend3'); if(l3){ l3.textContent = d.p3 + '%'; }
+    $$('#statChart .bar').forEach(function(bar, i){ bar.style.height = (d.bars[i] * 8 + 10) + 'px'; });
+  }
+  const prev = $('#statPrev'); const next = $('#statNext');
+  if(prev){ prev.addEventListener('click', function(e){ e.stopPropagation(); statIdx = (statIdx + statSets.length - 1) % statSets.length; renderStat(); }); }
+  if(next){ next.addEventListener('click', function(e){ e.stopPropagation(); statIdx = (statIdx + 1) % statSets.length; renderStat(); }); }
+
+  renderStat();
+})();
+</script>
+</body>
+</html>

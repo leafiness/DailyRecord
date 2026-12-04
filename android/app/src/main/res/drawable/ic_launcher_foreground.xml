@@ -1,0 +1,152 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Daily / 日常记录 — adaptive icon foreground (ART EDITION, SAFE-ZONE FIT).
+  Letter D + orbiting light trail + glowing beads + sparkles.
+
+  ALL artwork stays within the centered 66dp safe circle (viewport 108,
+  center 54,54, safe radius 33). The orbit arc rides at radius 30, bead
+  halos reach r=33, sparkles r=32 — so nothing gets clipped by launcher
+  circle/squircle masks. The D is scaled 0.9 around the center.
+-->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- ===== Orbit trail: cyan then violet halves, arc at radius 30 (140deg -> -40deg) ===== -->
+    <group>
+        <clip-path android:pathData="M54,54 L31.02,34.72 L46.74,24.89 L65.24,26.18 L79.44,38.10 L83.93,56.09 L76.98,73.28 L54,90 Z" />
+        <path
+            android:pathData="M31.02,34.72 L35.53,30.36 L40.85,27.04 L46.74,24.89 L52.95,24.02 L59.21,24.46 L65.24,26.18 L70.78,29.13 L75.58,33.16 L79.44,38.10 L82.19,43.74 L83.71,49.82 L83.93,56.09 L82.84,62.27 L80.49,68.08 L76.98,73.28"
+            android:fillColor="#00000000"
+            android:strokeColor="#6EE7F5"
+            android:strokeWidth="2.6"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round"
+            android:strokeAlpha="0.92" />
+    </group>
+    <group>
+        <clip-path android:pathData="M54,54 L52.95,24.02 L59.21,24.46 L70.78,29.13 L82.19,43.74 L83.93,56.09 L80.49,68.08 L76.98,73.28 Z" />
+        <path
+            android:pathData="M31.02,34.72 L35.53,30.36 L40.85,27.04 L46.74,24.89 L52.95,24.02 L59.21,24.46 L65.24,26.18 L70.78,29.13 L75.58,33.16 L79.44,38.10 L82.19,43.74 L83.71,49.82 L83.93,56.09 L82.84,62.27 L80.49,68.08 L76.98,73.28"
+            android:fillColor="#00000000"
+            android:strokeColor="#A78BFA"
+            android:strokeWidth="2.6"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round"
+            android:strokeAlpha="0.92" />
+    </group>
+    <!-- Thin inner trail -->
+    <path
+        android:pathData="M34.30,36.80 L38.40,32.90 L43.20,30.00 L48.50,28.30 L54.00,27.80 L59.50,28.30 L64.80,30.00 L69.60,32.90 L73.70,36.80 L76.90,41.60 L79.20,47.00 L80.40,52.70 L80.40,58.30 L79.20,64.00 L76.90,69.40 L73.70,74.20"
+        android:fillColor="#00000000"
+        android:strokeColor="#C7D4FF"
+        android:strokeWidth="1.1"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:strokeAlpha="0.5" />
+
+    <!-- ===== Glowing beads at trail ends ===== -->
+    <path
+        android:pathData="M27.67,35.68 A4.5,4.5 0 1,0 36.67,35.68 A4.5,4.5 0 1,0 27.67,35.68 Z"
+        android:fillColor="#6EE7F5"
+        android:fillAlpha="0.22" />
+    <path
+        android:pathData="M29.97,35.68 A2.2,2.2 0 1,0 34.37,35.68 A2.2,2.2 0 1,0 29.97,35.68 Z"
+        android:fillColor="#6EE7F5" />
+    <path
+        android:pathData="M71.33,72.32 A4.5,4.5 0 1,0 80.33,72.32 A4.5,4.5 0 1,0 71.33,72.32 Z"
+        android:fillColor="#A78BFA"
+        android:fillAlpha="0.2" />
+    <path
+        android:pathData="M73.63,72.32 A2.2,2.2 0 1,0 78.03,72.32 A2.2,2.2 0 1,0 73.63,72.32 Z"
+        android:fillColor="#A78BFA" />
+
+    <!-- ===== Sparkle stars (radius ~32, inside safe circle) ===== -->
+    <path
+        android:pathData="M54,20.5 L55.0,23.4 L58.0,24.4 L55.0,25.4 L54,28.3 L53.0,25.4 L50.0,24.4 L53.0,23.4 Z"
+        android:fillColor="#FFFFFF"
+        android:fillAlpha="0.95" />
+    <path
+        android:pathData="M84,50.5 L84.8,52.7 L87.0,53.5 L84.8,54.3 L84,56.5 L83.2,54.3 L81.0,53.5 L83.2,52.7 Z"
+        android:fillColor="#C7D4FF"
+        android:fillAlpha="0.85" />
+
+    <!-- ===== Letter D: scaled 0.9 around center (54,54) ===== -->
+    <group android:pivotX="54" android:pivotY="54" android:scaleX="0.9" android:scaleY="0.9">
+
+        <group android:translateX="2.0" android:translateY="2.6">
+            <path
+                android:pathData="M35.5,30 L46,30 A30,24 0 0 1 46,78 L35.5,78 C33.6,78 32,76.4 32,74.5 L32,33.5 C32,31.6 33.6,30 35.5,30 Z M46,68 A16,14 0 0 0 46,40 Z"
+                android:fillColor="#221B6E" />
+        </group>
+
+        <group android:translateX="1.0" android:translateY="1.3">
+            <path
+                android:pathData="M35.5,30 L46,30 A30,24 0 0 1 46,78 L35.5,78 C33.6,78 32,76.4 32,74.5 L32,33.5 C32,31.6 33.6,30 35.5,30 Z M46,68 A16,14 0 0 0 46,40 Z"
+                android:fillColor="#4B3BB0" />
+        </group>
+
+        <path
+            android:pathData="M35.5,30 L46,30 A30,24 0 0 1 46,78 L35.5,78 C33.6,78 32,76.4 32,74.5 L32,33.5 C32,31.6 33.6,30 35.5,30 Z M46,68 A16,14 0 0 0 46,40 Z"
+            android:fillColor="#6C86F1" />
+
+        <!-- Tri-tone face via two gradient halves meeting at the midpoint (55,54) -->
+        <group>
+            <clip-path android:pathData="M0,0 L108,0 L108,7.625 L0,102.125 Z" />
+            <path
+                android:pathData="M35.5,30 L46,30 A30,24 0 0 1 46,78 L35.5,78 C33.6,78 32,76.4 32,74.5 L32,33.5 C32,31.6 33.6,30 35.5,30 Z M46,68 A16,14 0 0 0 46,40 Z">
+                <gradient
+                    android:type="linear"
+                    android:startX="34" android:startY="30"
+                    android:endX="55" android:endY="54"
+                    android:startColor="#AFBEFF" android:endColor="#4F6BED" />
+            </path>
+        </group>
+        <group>
+            <clip-path android:pathData="M108,7.625 L108,108 L0,108 L0,102.125 Z" />
+            <path
+                android:pathData="M35.5,30 L46,30 A30,24 0 0 1 46,78 L35.5,78 C33.6,78 32,76.4 32,74.5 L32,33.5 C32,31.6 33.6,30 35.5,30 Z M46,68 A16,14 0 0 0 46,40 Z">
+                <gradient
+                    android:type="linear"
+                    android:startX="55" android:startY="54"
+                    android:endX="76" android:endY="78"
+                    android:startColor="#4F6BED" android:endColor="#6E5BF0" />
+            </path>
+        </group>
+
+        <!-- Highlights -->
+        <path
+            android:pathData="M46,41 C54.8,41 61,46.6 61,54"
+            android:fillColor="#00000000"
+            android:strokeColor="#3046B3"
+            android:strokeWidth="1.6"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round"
+            android:strokeAlpha="0.55" />
+        <path
+            android:pathData="M35.5,31.6 L46,31.6 C61.4,31.6 73,40.3 74.6,52.6"
+            android:fillColor="#00000000"
+            android:strokeColor="#DCE4FF"
+            android:strokeWidth="1.7"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round"
+            android:strokeAlpha="0.9" />
+        <path
+            android:pathData="M33.4,36.5 L33.4,70"
+            android:fillColor="#00000000"
+            android:strokeColor="#C7D4FF"
+            android:strokeWidth="1.5"
+            android:strokeLineCap="round"
+            android:strokeAlpha="0.6" />
+        <path
+            android:pathData="M52,36.4 C57.5,37.3 62,41 64.6,46"
+            android:fillColor="#00000000"
+            android:strokeColor="#F0F3FF"
+            android:strokeWidth="2.1"
+            android:strokeLineCap="round"
+            android:strokeAlpha="0.85" />
+    </group>
+
+</vector>

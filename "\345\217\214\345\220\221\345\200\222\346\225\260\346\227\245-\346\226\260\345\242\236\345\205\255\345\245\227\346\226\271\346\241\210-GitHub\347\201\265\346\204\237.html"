@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>双向倒数日 · 新增六套方案（GitHub 灵感）</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-font-smoothing:antialiased}
+html[data-theme="dark"]{
+  --page:#0a0d14;--panel:#141b2a;--card:#1f2839;--card2:#26314a;
+  --text:#EDF1FB;--sub:#93A0B8;--dim:#68748c;--stroke:rgba(255,255,255,.12);--stroke2:rgba(255,255,255,.07);
+  --past:#6BD8C8;--pastS:rgba(63,185,168,.16);--pastB:rgba(63,185,168,.35);
+  --future:#B9C6FF;--futureS:rgba(79,107,237,.18);--futureB:rgba(79,107,237,.4);
+  --today:#F0BE67;--todayS:rgba(229,162,61,.16);
+  --accent:#4F6BED;--bg:#121824;--bar:rgba(26,34,50,.95);--chip:#202a3e;
+}
+html[data-theme="light"]{
+  --page:#e8edf6;--panel:#fff;--card:#f4f7fc;--card2:#e8edf7;
+  --text:#222A3E;--sub:#6E7A93;--dim:#94a0b6;--stroke:rgba(30,45,80,.12);--stroke2:rgba(30,45,80,.07);
+  --past:#128577;--pastS:rgba(63,185,168,.14);--pastB:rgba(63,185,168,.3);
+  --future:#3B52C4;--futureS:rgba(79,107,237,.11);--futureB:rgba(79,107,237,.28);
+  --today:#b87a17;--todayS:rgba(229,162,61,.16);
+  --accent:#4F6BED;--bg:#eef2fa;--bar:rgba(255,255,255,.95);--chip:#e8edf8;
+}
+body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;background:var(--page);color:var(--text);padding:16px 16px 30px;line-height:1.4}
+.wrap{max-width:1000px;margin:0 auto}
+h1{font-size:19px;font-weight:700}
+.sub{font-size:11.5px;color:var(--sub);margin-top:4px;max-width:840px}
+.bar{display:flex;gap:10px;align-items:center;margin:10px 0 14px;flex-wrap:wrap}
+.bar button{background:var(--chip);border:1px solid var(--stroke);color:var(--sub);padding:6px 12px;border-radius:8px;font-size:11.5px;cursor:pointer}
+.bar .tip{font-size:10.5px;color:var(--dim)}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px 14px;justify-items:center}
+@media(max-width:760px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:480px){.grid{grid-template-columns:1fr}}
+.unit{display:flex;flex-direction:column;align-items:center;gap:7px}
+.ulabel{font-size:12.5px;font-weight:700;color:var(--text);text-align:center;white-space:nowrap}
+.ulabel span{color:var(--accent)}
+.udesc{font-size:10px;color:var(--dim);text-align:center}
+
+.mini{width:189px;height:380px;overflow:hidden;flex-shrink:0}
+.phone{width:344px;height:690px;border-radius:38px;padding:8px;position:relative;transform:scale(.55);transform-origin:top left;
+  background:linear-gradient(160deg,#2b3141,#0d1119);box-shadow:0 14px 34px rgba(0,0,0,.45),inset 0 0 0 2px #000}
+html[data-theme="light"] .phone{background:linear-gradient(160deg,#c9d2e2,#9aa7bd)}
+.screen{width:100%;height:100%;border-radius:31px;overflow:hidden;display:flex;flex-direction:column;background:var(--bg)}
+.status{height:36px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 20px;font-size:11.5px;color:var(--text);font-weight:600}
+.status .ic{font-size:10px;color:var(--sub)}
+.appbar{height:48px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 15px;border-bottom:1px solid var(--stroke2)}
+.appbar b{font-size:18px;font-weight:700;color:var(--text)}
+.appbar .acts{display:flex;gap:8px}
+.appbar .ab{width:29px;height:29px;border-radius:9px;background:var(--card);border:1px solid var(--stroke);display:flex;align-items:center;justify-content:center;font-size:15px;color:var(--sub)}
+.appbar .ab.add{background:var(--accent);color:#fff;border-color:var(--accent)}
+.chips{display:flex;gap:6px;padding:10px 14px 4px;flex:none}
+.chips span{font-size:11px;color:var(--sub);border:1px solid var(--stroke);border-radius:20px;padding:4px 11px;white-space:nowrap}
+.chips span.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.list{flex:1;overflow:hidden;padding:10px 12px 4px}
+.row{display:flex;align-items:center;gap:9px;background:var(--card);border:1px solid var(--stroke2);border-radius:14px;padding:10px;margin-bottom:7px;min-height:66px}
+.row.col{display:block;min-height:auto}
+.ico{width:38px;height:38px;border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0}
+.meta{flex:1;min-width:0}
+.ttl{font-size:13.5px;font-weight:600;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.st{font-size:10px;color:var(--sub);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.p{color:var(--past);font-variant-numeric:tabular-nums}
+.f{color:var(--future);font-variant-numeric:tabular-nums}
+.t{color:var(--today);font-variant-numeric:tabular-nums}
+
+/* 1 网格双列卡 */
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.gcard{background:var(--card);border:1px solid var(--stroke2);border-radius:13px;padding:9px}
+.gc-h{display:flex;align-items:center;gap:5px;font-size:11px;font-weight:600;color:var(--text);white-space:nowrap;overflow:hidden}
+.gc-emo{font-size:14px}
+.gc-num{font-size:22px;font-weight:800;line-height:1.1;margin-top:8px;font-variant-numeric:tabular-nums}
+.gc-k{font-size:8.5px;color:var(--sub);margin-top:1px}
+.gc-alt{font-size:9px;margin-top:7px;padding-top:6px;border-top:1px dashed var(--stroke);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* 2 进度环双弧 */
+.ring{width:46px;height:46px;flex-shrink:0}
+.ring text{font-family:inherit;font-weight:800;font-size:13px}
+.rt{font-size:11px;color:var(--sub);margin-top:4px}
+
+/* 3 里程碑刻度 */
+.mhead{display:flex;align-items:center;justify-content:space-between}
+.mnum{font-size:20px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
+.mbar{height:6px;border-radius:6px;background:var(--card2);margin-top:12px;position:relative}
+.mfill{height:100%;border-radius:6px;background:linear-gradient(90deg,var(--pastB),var(--past))}
+.mpt{position:absolute;top:50%;width:7px;height:7px;border-radius:50%;background:var(--dim);transform:translate(-50%,-50%);border:1px solid var(--card)}
+.mpt.on{background:var(--past)}
+.mnow{position:absolute;top:50%;width:11px;height:11px;border-radius:50%;background:var(--today);border:2px solid var(--card);transform:translate(-50%,-50%)}
+.mlab{display:flex;justify-content:space-between;font-size:8px;color:var(--dim);margin-top:5px}
+
+/* 4 多单位拆分 */
+.uni{display:flex;gap:8px;flex-shrink:0;text-align:right}
+.u-col .uv{font-size:14px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
+.u-col .uk{font-size:8px;color:var(--sub);margin-top:2px}
+
+/* 5 方向切换器 */
+.seg{display:flex;gap:0;border:1px solid var(--stroke);border-radius:9px;overflow:hidden;margin:2px 14px 0;flex:none}
+.seg div{flex:1;text-align:center;font-size:11px;padding:5px 0;color:var(--sub)}
+.seg div.on{background:var(--accent);color:#fff;font-weight:600}
+.dim2{opacity:.5}
+
+/* 6 状态徽章 */
+.sbadge{font-size:9px;font-weight:700;padding:3px 7px;border-radius:6px;white-space:nowrap}
+.sbadge.bi{background:var(--futureS);color:var(--future)}
+.sbadge.mem{background:var(--pastS);color:var(--past)}
+.sbadge.tdy{background:var(--todayS);color:var(--today)}
+.sbadge.cd{background:var(--futureS);color:var(--future)}
+
+.tabbar{height:55px;flex:none;display:flex;align-items:center;justify-content:space-around;border-top:1px solid var(--stroke2);background:var(--bar)}
+.tab{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:48px}
+.tab i{font-size:17px;font-style:normal;color:var(--sub);line-height:1}
+.tab span{font-size:9.5px;color:var(--sub)}
+.tab.on i,.tab.on span{color:var(--accent);font-weight:700}
+.foot{font-size:10.5px;color:var(--dim);margin-top:18px;line-height:1.7}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>双向倒数日 · 新增六套方案（GitHub 灵感）</h1>
+  <p class="sub">从 GitHub 开源项目（红叶倒计时 / 轻梅 Days / Reminder / Countdate / Markd）提炼的 6 个新维度，与之前的 6 套不重复。结论：这些项目多为「单向 + 到期翻转」，真正同条双向较少，故这里探索网格、进度环、里程碑、多单位、方向切换、状态徽章 6 种新表达。仅设计稿，未改源码。</p>
+  <div class="bar">
+    <button id="themeBtn">切换到浅色</button>
+    <span class="tip">青绿=已过　蓝紫=还有　橙金=今天</span>
+  </div>
+  <div class="grid" id="grid"></div>
+  <p class="foot">样例统一：结婚纪念日(双向 2502/128)、在一起的日子(双向 1286/19)、大学毕业(单向正数 7364)、妈妈生日(单向倒数 5)、期末考试(今天)。仅参考设计思路，未复制代码或素材。</p>
+</div>
+<script>
+var items=[
+  {emoji:'💍',title:'结婚纪念日',st:'每年重复 · 3月30日',past:2502,future:128},
+  {emoji:'❤️',title:'在一起的日子',st:'每月12日',past:1286,future:19},
+  {emoji:'🎓',title:'大学毕业',st:'2006年7月5日 · 不重复',past:7364,future:null},
+  {emoji:'🎂',title:'妈妈生日',st:'农历 · 每年重复',past:null,future:5},
+  {emoji:'📝',title:'期末考试',st:'就是今天',past:null,future:0}
+];
+function fmt(n){return (n===null||n===undefined)?'':n.toLocaleString('zh-CN')}
+function isToday(it){return it.future===0}
+function hasPast(it){return it.past!==null&&it.past!==undefined}
+function hasFuture(it){return it.future!==null&&it.future!==undefined}
+
+/* 1 双列网格卡（红叶倒计时/Reminder 网格视图） */
+function renderGrid(it){
+  var alt='';
+  if(isToday(it)) alt='<div class="gc-alt t">就是今天</div>';
+  else if(hasPast(it)&&hasFuture(it)) alt='<div class="gc-alt"><span class="p">已过'+fmt(it.past)+'</span> · <span class="f">还有'+fmt(it.future)+'</span></div>';
+  else if(hasPast(it)) alt='<div class="gc-alt p">已累计 '+fmt(it.past)+' 天</div>';
+  else alt='<div class="gc-alt f">还有 '+fmt(it.future)+' 天</div>';
+  var main,cls;
+  if(isToday(it)){main='今天';cls='t';}
+  else if(hasFuture(it)){main=fmt(it.future);cls='f';}
+  else{main=fmt(it.past);cls='p';}
+  return '<div class="gcard"><div class="gc-h"><span class="gc-emo">'+it.emoji+'</span>'+it.title+'</div>'+
+    '<div class="gc-num '+cls+'">'+main+'</div><div class="gc-k">'+(isToday(it)?'D-DAY':'天')+'</div>'+alt+'</div>';
+}
+function s1(){return '<div class="g2">'+items.map(renderGrid).join('')+'</div>'}
+
+/* 2 进度环双弧（时光清单圆环） */
+function ringSvg(it){
+  var r=18,c=2*Math.PI*r,pc=0;
+  if(hasPast(it)&&hasFuture(it)){pc=it.past/(it.past+it.future);}
+  else if(hasFuture(it)){pc=0;}
+  else{pc=1;}
+  var arcP=c*pc, arcF=c-arcP;
+  var main=isToday(it)?'今':(hasFuture(it)?fmt(it.future):fmt(it.past));
+  var mc=isToday(it)?'var(--today)':(hasFuture(it)?'var(--future)':'var(--past)');
+  return '<svg class="ring" viewBox="0 0 46 46">'+
+    '<circle cx="23" cy="23" r="'+r+'" fill="none" stroke="var(--card2)" stroke-width="5"/>'+
+    '<circle cx="23" cy="23" r="'+r+'" fill="none" stroke="var(--past)" stroke-width="5" stroke-linecap="round" stroke-dasharray="'+arcP+' '+c+'" transform="rotate(-90 23 23)"/>'+
+    '<circle cx="23" cy="23" r="'+r+'" fill="none" stroke="var(--future)" stroke-width="5" stroke-linecap="round" stroke-dasharray="'+arcF+' '+c+'" stroke-dashoffset="'+(-arcP)+'" transform="rotate(-90 23 23)"/>'+
+    '<text x="23" y="27" text-anchor="middle" fill="'+mc+'">'+main+'</text></svg>';
+}
+function s2(){return items.map(function(it){
+  var sub;
+  if(isToday(it)) sub='<div class="rt t">就是今天</div>';
+  else if(hasPast(it)&&hasFuture(it)) sub='<div class="rt"><span class="p">已过'+fmt(it.past)+'</span> · <span class="f">剩'+fmt(it.future)+'</span></div>';
+  else if(hasPast(it)) sub='<div class="rt p">已累计 '+fmt(it.past)+' 天</div>';
+  else sub='<div class="rt f">还有 '+fmt(it.future)+' 天</div>';
+  return '<div class="row">'+ringSvg(it)+'<div class="meta"><div class="ttl">'+it.title+'</div><div class="st">'+it.st+'</div>'+sub+'</div></div>';
+}).join('')}
+
+/* 3 里程碑刻度（Markd milestones） */
+function s3(){return items.map(function(it){
+  var cyc=(hasPast(it)&&hasFuture(it))?(it.past+it.future):null;
+  var pct=cyc?Math.round(it.past/cyc*100):(hasFuture(it)?0:100);
+  var pts=[25,50,75].map(function(x){return '<div class="mpt '+(x<pct?'on':'')+'" style="left:'+x+'%"></div>'}).join('');
+  var main=isToday(it)?'今天':(hasFuture(it)?fmt(it.future):fmt(it.past));
+  var mc=isToday(it)?'t':(hasFuture(it)?'f':'p');
+  var lab=cyc?('<div class="mlab"><span>周期起点</span><span>里程碑 25/50/75%</span><span>下次</span></div>'):'<div class="mlab"><span>—</span><span>不重复事件</span><span>—</span></div>';
+  return '<div class="row col"><div class="mhead"><div><div class="ttl">'+it.emoji+' '+it.title+'</div><div class="st">'+it.st+'</div></div><div class="mnum '+mc+'">'+main+'</div></div>'+
+    '<div class="mbar"><div class="mfill" style="width:'+pct+'%"></div>'+pts+'<div class="mnow" style="left:'+pct+'%"></div></div>'+lab+'</div>';
+}).join('')}
+
+/* 4 多单位拆分（红叶 年/月/日） */
+function units(n){
+  var y=Math.floor(n/365),m=Math.floor((n%365)/30),d=n%30;
+  var h='';
+  if(y>0) h+='<div class="u-col"><div class="uv p">'+y+'</div><div class="uk">年</div></div>';
+  if(m>0) h+='<div class="u-col"><div class="uv p">'+m+'</div><div class="uk">月</div></div>';
+  h+='<div class="u-col"><div class="uv p">'+d+'</div><div class="uk">日</div></div>';
+  return h;
+}
+function s4(){return items.map(function(it){
+  var right;
+  if(isToday(it)) right='<div class="u-col"><div class="uv t">今天</div></div>';
+  else if(hasFuture(it)) right='<div class="u-col"><div class="uv f">'+fmt(it.future)+'</div><div class="uk">天后</div></div>';
+  else right='<div class="u-col"><div class="uv p">—</div></div>';
+  var left=hasPast(it)?units(it.past):'<div class="u-col"><div class="uv p">'+fmt(it.future)+'</div><div class="uk">天后</div></div>';
+  return '<div class="row"><div class="ico" style="background:'+it.bg+'">'+it.emoji+'</div><div class="meta"><div class="ttl">'+it.title+'</div><div class="st">'+it.st+'</div></div><div class="uni">'+left+right+'</div></div>';
+}).join('')}
+
+/* 5 方向切换器（Countdate switcher） */
+function s5(){return items.map(function(it){
+  var main,alt,mc;
+  if(isToday(it)){main='今天';mc='t';alt='';}
+  else if(hasFuture(it)){main=fmt(it.future);mc='f';alt=hasPast(it)?('<span class="dim2">已过 '+fmt(it.past)+'</span>'):'';}
+  else{main=fmt(it.past);mc='p';alt='<span class="dim2">已累计</span>';}
+  return '<div class="row"><div class="ico" style="background:'+it.bg+'">'+it.emoji+'</div><div class="meta"><div class="ttl">'+it.title+'</div><div class="st">'+it.st+'</div>'+(alt?'<div class="st">'+alt+'</div>':'')+'</div><div class="main"><div class="mn '+mc+'">'+main+'</div><div class="mu">天 · 倒数</div></div></div>';
+}).join('')}
+/* 补 s5 用到的 main 样式 */
+var extraStyle=document.createElement('style');
+extraStyle.textContent='.mn{font-size:20px;font-weight:800;line-height:1}.mu{font-size:8px;color:var(--sub)}.main{text-align:right;flex-shrink:0}';
+document.head.appendChild(extraStyle);
+
+/* 6 状态徽章（轻梅 Days 到期转正） */
+function s6(){return items.map(function(it){
+  var badge,main,mc,alt;
+  if(isToday(it)){badge='<span class="sbadge tdy">就是今天</span>';main='今天';mc='t';alt='';}
+  else if(hasPast(it)&&hasFuture(it)){badge='<span class="sbadge bi">双向</span>';main=fmt(it.future);mc='f';alt='<div class="st">已过 <span class="p">'+fmt(it.past)+'</span> 天</div>';}
+  else if(hasFuture(it)){badge='<span class="sbadge cd">倒数中</span>';main=fmt(it.future);mc='f';alt='';}
+  else{badge='<span class="sbadge mem">纪念中</span>';main=fmt(it.past);mc='p';alt='<div class="st">已累计天数</div>';}
+  return '<div class="row"><div class="ico" style="background:'+it.bg+'">'+it.emoji+'</div><div class="meta"><div class="ttl">'+it.title+'</div><div class="st">'+it.st+'</div>'+alt+'</div><div style="text-align:right;flex-shrink:0">'+badge+'<div class="mn '+mc+'" style="margin-top:4px">'+main+'</div></div></div>';
+}).join('')}
+
+var schemes=[
+  {n:'① 双列网格卡',src:'红叶倒计时 / Reminder 网格视图',d:'列表改 2 列网格，每张卡一个大数字 + 另一方向小字',r:s1},
+  {n:'② 进度环双弧',src:'时光清单 圆环进度',d:'青绿弧=已过、蓝紫弧=剩余，中心放主数字',r:s2},
+  {n:'③ 里程碑刻度',src:'Markd milestones',d:'进度条标 25/50/75% 里程碑，圆点标当前位置',r:s3},
+  {n:'④ 多单位拆分',src:'红叶 年/月/日/时/分/秒',d:'已过拆成年月日、还有显示天数，单位分列',r:s4},
+  {n:'⑤ 方向切换器',src:'Countdate countdown/countup switcher',d:'顶部切换倒数/正数，条目显示选中方向为主',r:s5},
+  {n:'⑥ 状态徽章',src:'轻梅 Days 到期转纪念',d:'按状态显示双向/倒数中/纪念中/今天徽章',r:s6}
+];
+function phoneShell(inner,extra){
+  return '<div class="mini"><div class="phone"><div class="screen">'+
+    '<div class="status"><span>20:52</span><span class="ic">▮▮▮ ◔ ▰</span></div>'+
+    '<div class="appbar"><b>倒数日</b><div class="acts"><div class="ab">⋯</div><div class="ab add">＋</div></div></div>'+
+    (extra||'<div class="chips"><span class="on">全部</span><span>纪念日</span><span>生日</span><span>倒数</span><span>正数</span></div>')+
+    '<div class="list">'+inner+'</div>'+
+    '<div class="tabbar"><div class="tab"><i>⌂</i><span>首页</span></div><div class="tab on"><i>◷</i><span>倒数日</span></div><div class="tab"><i>✎</i><span>记录</span></div><div class="tab"><i>☺</i><span>我的</span></div></div>'+
+    '</div></div></div>';
+}
+var grid=document.getElementById('grid');
+schemes.forEach(function(s){
+  var el=document.createElement('div');
+  el.className='unit';
+  var extra=null;
+  if(s.n.indexOf('⑤')===0) extra='<div class="chips"><span class="on">全部</span><span>纪念日</span><span>生日</span></div><div class="seg"><div>倒数日</div><div class="on">正数日</div></div>';
+  el.innerHTML='<div class="ulabel"><span>'+s.n+'</span></div><div class="udesc">'+s.src+' · '+s.d+'</div>'+phoneShell(s.r(),extra);
+  grid.appendChild(el);
+});
+document.getElementById('themeBtn').onclick=function(){
+  var cur=document.documentElement.dataset.theme;
+  document.documentElement.dataset.theme=cur==='dark'?'light':'dark';
+  this.textContent=cur==='dark'?'切换到深色':'切换到浅色';
+};
+</script>
+</body>
+</html>

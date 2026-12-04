@@ -1,0 +1,134 @@
+%% 倒数日 + 爱爱日记 App — 关键流程时序图（4 个流程）
+%% 来源：docs/ARCHITECTURE.md 第 4 节
+
+%% ===== 流程 1：生物识别解锁 → 后台自动锁（PS-05 + PS-10）=====
+sequenceDiagram
+    autonumber
+    participant U as 用户
+    participant App as AppLifecycle
+    participant Lock as AppLockService
+    participant Bio as BiometricService(local_auth)
+    participant KS as Keychain/Keystore
+    participant SP as ScreenProtector
+
+    Note over U,SP: A. 冷启动/唤醒解锁
+    U->>App: 打开 App / 从后台唤醒
+    App->>Lock: shouldLock()?
+    Lock-->>App: true (应用锁已开启)
+    App->>Bio: authenticate(优先生物识别)
+    alt 生物识别成功
+        Bio-->>App: success
+        App->>KS: 门禁放行 DEK 访问
+        App->>Lock: unlock()
+        Lock-->>U: 进入 App
+    else 失败3次/点"用密码"
+        Bio-->>App: failure
+        App->>Lock: showPasswordFallback()
+        U->>Lock: 输入密码
+        Lock->>Lock: Argon2id 校验 passwordHash
+        Lock-->>U: 解锁 / 或进入找回页
+    end
+
+    Note over U,SP: B. 切后台自动锁
+    U->>App: 切后台/息屏/锁屏
+    App->>Lock: 检查 autoLockEnabled 与 graceSeconds
+    alt 例外(同步中/未保存编辑)
+        Lock-->>App: 延迟加锁 + 轻提示
+    else 正常
+        App->>SP: enableSnapshotMask() (FLAG_SECURE/iOS遮罩)
+        App->>Lock: scheduleLock(graceSeconds)
+        Lock->>Lock: isLocked=true
+    end
+    U->>App: 重新前台
+    App->>Lock: isLocked?
+    Lock-->>App: true → 重走 A 段解锁
+
+%% ===== 流程 2：新建记录（LD-06/07/08/09 + LD-01）=====
+sequenceDiagram
+    autonumber
+    participant U as 用户
+    participant P as NewRecordScreen
+    participant S as RecordProvider(Riverpod)
+    participant Repo as DiaryRepository
+    participant Crypto as CryptoService
+    participant DB as SQLite+SQLCipher
+
+    U->>P: 填写 日期/时长/时间点(LD-09)
+    U->>P: 选 亲密方式(LD-06,选填无默认)
+    U->>P: 选 对象(LD-07,单选)/标签(LD-08,多选)
+    U->>P: 填心情/备注 → 保存
+    P->>P: 组装 DiaryRecord(含 owner_id/space_id 默认值)
+    P->>S: createRecord(record)
+    S->>Crypto: encryptPayload(fields, DEK, AAD=id+version)
+    Crypto-->>S: payloadCiphertext + nonce
+    S->>Repo: insert(record + ciphertext)
+    Repo->>DB: INSERT(SQLCipher 加密库)
+    DB-->>Repo: ok
+    Repo-->>S: 记录实体
+    S-->>P: 更新状态 → 刷新时间轴/日历
+    P-->>U: 保存成功(≤3 步轻量)
+    Note over S,DB: timePoint 缺省时回退 created_at, 供 ST-05 使用
+
+%% ===== 流程 3：云同步上传与冲突处理（PS-08/09, E2EE）=====
+sequenceDiagram
+    autonumber
+    participant Trig as 同步触发器(WiFi/后台/手动)
+    participant Sync as SyncService
+    participant Crypto as CryptoService
+    participant Local as SQLite+SQLCipher
+    participant Cloud as BaaS(零知识)
+    participant UI as 同步设置页
+
+    Trig->>Sync: sync()
+    Sync->>Local: queryChanged(syncVersion游标, is_deleted)
+    Local-->>Sync: 变更记录集
+    loop 每条变更
+        Sync->>Crypto: 确保载荷已加密(本地密文直传)
+        Sync->>Cloud: upload({cloud_id, owner_id, updated_at, sync_version, is_deleted, payloadCiphertext, nonce})
+        Cloud-->>Sync: ack / 远端版本
+    end
+    Sync->>Cloud: pullChanges(after=lastSyncedAt)
+    Cloud-->>Sync: 远端密文记录集
+    loop 每条远端记录
+        alt 无本地同 id
+            Sync->>Local: insert 密文(待本地 DEK 解密)
+        else 同 id 且并发冲突(同base双改)
+            Sync->>Local: 写入 conflict_copy + 冲突标记
+            Sync->>UI: 提示"本地/云端/保留两者"
+            UI-->>Sync: 用户选择 → resolveConflict()
+        else LWW
+            Sync->>Local: apply 最新 updated_at 者
+        end
+        opt tombstone(is_deleted=true)
+            Sync->>Local: 软删除本地记录
+        end
+    end
+    Sync->>Local: 更新 SyncMeta.lastSyncedAt 游标
+    Sync-->>Trig: 完成(密文全程服务端不可解)
+
+%% ===== 流程 4：恢复码找回 + 新设备 E2EE 恢复（PS-06，补充）=====
+sequenceDiagram
+    autonumber
+    participant U as 用户
+    participant Lock as 找回页/AppLockService
+    participant Crypto as CryptoService
+    participant KS as KeyVault/Keystore
+    participant Cloud as BaaS
+
+    U->>Lock: 点"忘记密码" → 输入恢复码(+安全问题)
+    Lock->>Crypto: verify(recoveryCodeHash, Argon2id)
+    alt 连续错误≥5次
+        Lock-->>U: 临时锁定 60s(指数退避)
+    else 校验通过
+        Crypto->>Crypto: KEK_R = Argon2id(恢复码, salt)
+        Crypto->>KS: 读取 wrappedDEK-by-recovery
+        Crypto->>Crypto: DEK = unwrap(wrappedDEK, KEK_R)
+        opt 新设备场景
+            Cloud-->>Lock: 拉取 wrappedDEK + 密文记录
+            Crypto->>Crypto: 用 KEK_R unwrap DEK → 解密全部记录
+        end
+        U->>Lock: 设置新密码
+        Crypto->>Crypto: KEK_P' = Argon2id(新密码, 新salt)
+        Crypto->>KS: 用 KEK_P' 重新 wrap 同一 DEK(DEK不变)
+        Lock-->>U: 密码已重置, 数据完好
+    end

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">日常记录</string>
+    <string name="widget_description">显示选中的倒数日，点击查看详情</string>
+</resources>

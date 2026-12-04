@@ -1,0 +1,15 @@
+{
+  "version": "2.19.0",
+  "buildNumber": 179,
+  "publishedAt": "2026-12-04 20:24",
+  "changelog": [
+    "记录页重构：顶层分亲密记录/月经周期，亲密内再切日历视图/时间轴",
+    "分析页重构：顶部加亲密分析/月经分析Tab，各自独立展示图表",
+    "月经周期独立入口：列表展示所有周期，悬浮+按钮可直接新建月经"
+  ],
+  "minSupported": "1.0.0",
+  "force": false,
+  "apkUrl": "https://daily-record-updates-v221.app.workbuddy.host/daily-record-v2.19.0-release.apk?sharecode=H73H56FD7Q",
+  "note": "在线更新源由 WorkBuddy 应用发布托管；version.json 与 APK 均通过 sharecode 直链访问。",
+  "apkSize": 3828895
+}

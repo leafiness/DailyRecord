@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>日常记录 · 首页效果图</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; -webkit-font-smoothing:antialiased; }
+  body {
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+    display:flex; align-items:flex-start; justify-content:center; gap:32px;
+    min-height:100vh; padding:32px 20px; background:#0b0e15;
+  }
+  .panel { color:#c8d0e0; width:210px; font-size:13px; line-height:1.7; }
+  .panel h1 { font-size:16px; color:#fff; margin-bottom:6px; font-weight:600; }
+  .panel p { color:#8b95ab; margin-bottom:18px; }
+  .seg { display:flex; border:1px solid #2a3244; border-radius:10px; overflow:hidden; margin-bottom:8px; }
+  .seg button { flex:1; background:transparent; border:0; color:#8b95ab; padding:9px 0; font-size:12.5px; cursor:pointer; }
+  .seg button.on { background:#4F6BED; color:#fff; }
+  .lbl { font-size:12px; color:#6f7a90; margin:20px 0 8px; }
+  .note { margin-top:24px; padding:14px; background:#141a27; border:1px solid #232c3e; border-radius:12px; font-size:12px; color:#9aa6bd; }
+
+  .phone {
+    width:390px; height:820px; border-radius:46px; padding:10px; position:relative;
+    background:linear-gradient(160deg,#2a3040,#0d1119);
+    box-shadow:0 30px 70px rgba(0,0,0,.55), inset 0 0 0 2px #000;
+  }
+  .screen {
+    width:100%; height:100%; border-radius:38px; overflow:hidden; position:relative;
+    display:flex; flex-direction:column;
+  }
+  .aurora { position:absolute; inset:0; pointer-events:none; }
+  .blob { position:absolute; border-radius:50%; filter:blur(60px); opacity:.55; }
+  .b1 { width:300px; height:300px; background:#4F6BED; top:-90px; left:-70px; }
+  .b2 { width:280px; height:280px; background:#45B3D6; top:60px; right:-110px; opacity:.35; }
+  .b3 { width:320px; height:260px; background:#7C8FE8; bottom:-40px; left:60px; opacity:.3; }
+
+  .status { height:44px; display:flex; align-items:center; justify-content:space-between; padding:0 26px; font-size:13px; color:var(--text); font-weight:600; z-index:2; }
+  .status .icons { display:flex; gap:6px; align-items:center; font-size:12px; }
+  .scroll { flex:1; overflow-y:auto; z-index:2; padding:4px 0 20px; }
+  .scroll::-webkit-scrollbar { width:0; }
+
+  .head { display:flex; align-items:center; justify-content:space-between; padding:8px 20px 14px; }
+  .greet { font-size:26px; font-weight:700; color:var(--text); letter-spacing:.5px; }
+  .date { font-size:12.5px; color:var(--sub); margin-top:3px; }
+  .hicons { display:flex; gap:9px; }
+  .hicon { width:38px; height:38px; border-radius:12px; display:flex; align-items:center; justify-content:center; background:var(--glass); border:1px solid var(--stroke); color:var(--sub); font-size:17px; }
+  .hicon.act { color:var(--accent); border-color:var(--accent); }
+
+  .body { padding:0 18px; }
+  .sec { display:flex; align-items:baseline; justify-content:space-between; margin:14px 2px 10px; }
+  .sec b { font-size:15px; color:var(--text); font-weight:600; }
+  .sec span { font-size:11.5px; color:var(--sub); }
+
+  .hero {
+    border-radius:22px; padding:20px; color:#fff; position:relative; overflow:hidden;
+    background:linear-gradient(125deg,#4F6BED,#6d84ef 45%,#8ba2f7);
+    box-shadow:0 12px 30px rgba(79,107,237,.35);
+  }
+  .hero .tag { display:inline-flex; align-items:center; gap:5px; background:rgba(255,255,255,.22); border-radius:30px; padding:5px 11px; font-size:11.5px; }
+  .hero .mid { margin-top:14px; display:flex; align-items:flex-end; justify-content:space-between; gap:8px; }
+  .hero .ttl { font-size:21px; font-weight:700; }
+  .hero .big { font-size:34px; font-weight:800; line-height:1; }
+  .hero .sm { font-size:13px; opacity:.9; }
+  .hero .dt { font-size:12px; opacity:.85; margin-top:10px; }
+
+  .quick { display:flex; gap:10px; margin-top:16px; }
+  .qbtn { flex:1; height:46px; border-radius:14px; background:var(--glass); border:1px solid var(--stroke); color:var(--text); font-size:14px; font-weight:600; display:flex; align-items:center; justify-content:center; }
+
+  .stats { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .stat { background:var(--glass); border:1px solid var(--stroke); border-radius:16px; padding:13px 14px; }
+  .stat .k { font-size:12px; color:var(--sub); }
+  .stat .v { margin-top:5px; font-size:25px; font-weight:700; color:var(--strong); line-height:1.05; }
+  .stat .u { font-size:11px; color:var(--sub); font-weight:400; margin-left:4px; }
+
+  .card { background:var(--glass); border:1px solid var(--stroke); border-radius:16px; padding:14px; margin-bottom:9px; display:flex; align-items:center; gap:12px; }
+  .emoji { font-size:26px; }
+  .rowmain { flex:1; min-width:0; }
+  .rowmain .t { font-size:15px; color:var(--text); font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .rowmain .s { font-size:12px; color:var(--sub); margin-top:3px; }
+  .days { text-align:center; min-width:52px; }
+  .days .n { font-size:23px; font-weight:700; color:var(--strong); line-height:1; }
+  .days .u { font-size:11px; color:var(--sub); }
+  .days .h { font-size:11px; color:var(--sub); }
+
+  .tabs { height:72px; flex:none; display:flex; align-items:flex-start; justify-content:space-around; padding:10px 10px 0; z-index:3; }
+  .tab { border-radius:18px; padding:8px 12px; display:flex; flex-direction:column; align-items:center; gap:3px; min-width:58px; }
+  .tab .ti { font-size:19px; color:var(--sub); line-height:1; }
+  .tab .tl { font-size:10.5px; color:var(--sub); }
+  .tab.on { background:var(--bar); }
+  .tab.on .ti, .tab.on .tl { color:var(--accent); font-weight:600; }
+
+  html[data-mode="dark"] {
+    --text:#EDF1FB; --sub:#9BA7C0; --accent:#8FA4FF; --strong:#B9C6FF;
+    --glass:rgba(255,255,255,.07); --stroke:rgba(255,255,255,.14); --bar:rgba(28,36,51,.9);
+    --bg:#131823;
+  }
+  html[data-mode="light"] {
+    --text:#222A3E; --sub:#717D94; --accent:#4F6BED; --strong:#3B52C4;
+    --glass:rgba(255,255,255,.72); --stroke:rgba(255,255,255,.9); --bar:rgba(248,250,255,.92);
+    --bg:#EEF2FA;
+  }
+  html[data-mode="light"] .b1 { opacity:.28; }
+  html[data-mode="light"] .b2, html[data-mode="light"] .b3 { opacity:.18; }
+  html[data-mode="light"] .phone { background:linear-gradient(160deg,#cfd7e6,#9aa7bd); }
+  html[data-mode="light"] .status, html[data-mode="light"] .scroll { color:var(--text); }
+  .screen { background:var(--bg); }
+</style>
+</head>
+<body>
+<div class="panel">
+  <h1>日常记录 · 首页</h1>
+  <p>聚合式首页效果预览，对应源码中的 HomeScreen.kt</p>
+  <div class="lbl">主题模式</div>
+  <div class="seg" id="modeSeg">
+    <button data-v="dark" class="on">深色</button>
+    <button data-v="light">浅色</button>
+  </div>
+  <div class="lbl">隐私模式</div>
+  <div class="seg" id="privSeg">
+    <button data-v="off" class="on">关闭</button>
+    <button data-v="on">开启</button>
+  </div>
+  <div class="note">切换隐私模式可查看数字与标题的遮蔽效果，和 App 内右上角眼睛图标一致。</div>
+</div>
+
+<div class="phone">
+  <div class="screen">
+    <div class="aurora"><div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div></div>
+    <div class="status"><span>20:52</span><span class="icons">▮▮▮ ◔ ▰</span></div>
+    <div class="scroll">
+      <div class="head">
+        <div><div class="greet">晚上好</div><div class="date" data-date>11月22日 周日 · 农历十月十三</div></div>
+        <div class="hicons">
+          <div class="hicon" id="eye" title="隐私模式">◉</div>
+          <div class="hicon" title="设置">⚙</div>
+        </div>
+      </div>
+      <div class="body">
+        <div class="sec"><b>最近倒数日</b><span>最值得期待的日子</span></div>
+        <div class="hero">
+          <div class="tag">♥ <span data-hero-tag>倒数日</span></div>
+          <div class="mid">
+            <div class="ttl" data-mask data-hero-title>结婚纪念日</div>
+            <div><span class="big" data-mask data-hero-days>128</span><span class="sm"> 天</span></div>
+          </div>
+          <div class="dt" data-mask>2027年3月30日</div>
+        </div>
+
+        <div class="quick"><div class="qbtn">＋ 记一笔</div><div class="qbtn">＋ 加倒数日</div></div>
+
+        <div class="sec"><b>统计概览</b><span>本月 · 累计</span></div>
+        <div class="stats">
+          <div class="stat"><div class="k">本月记录</div><div class="v"><span data-mask data-num>12</span><span class="u">次</span></div></div>
+          <div class="stat"><div class="k">本月时长</div><div class="v"><span data-mask data-num>486</span><span class="u">分钟</span></div></div>
+          <div class="stat"><div class="k">连续记录</div><div class="v"><span data-mask data-num>8</span><span class="u">天</span></div></div>
+          <div class="stat"><div class="k">倒数日</div><div class="v"><span data-mask data-num>9</span><span class="u">个</span></div></div>
+        </div>
+
+        <div class="sec"><b>最近记录</b><span>最近 2 条</span></div>
+        <div class="card"><div class="emoji">😊</div><div class="rowmain"><div class="t" data-mask>一起看了场电影</div><div class="s"><span data-mask>11月20日</span> · <span data-mask data-num>120</span> 分钟 · <span data-mask>开心</span></div></div></div>
+        <div class="card"><div class="emoji">🤩</div><div class="rowmain"><div class="t" data-mask>周末短途旅行</div><div class="s"><span data-mask>11月15日</span> · <span data-mask data-num>一整天</span> · <span data-mask>超开心</span></div></div></div>
+
+        <div class="sec"><b>即将到来</b><span>接下来 2 个</span></div>
+        <div class="card"><div class="rowmain"><div class="t" data-mask>妈妈生日</div><div class="s" data-mask>农历十月廿五</div></div><div class="days"><div class="h">还有</div><div class="n" data-mask data-num>6</div><div class="u">天</div></div></div>
+        <div class="card"><div class="rowmain"><div class="t" data-mask>圣诞节</div><div class="s" data-mask>12月25日</div></div><div class="days"><div class="h">还有</div><div class="n" data-mask data-num>33</div><div class="u">天</div></div></div>
+      </div>
+    </div>
+    <div class="tabs">
+      <div class="tab on"><div class="ti">⌂</div><div class="tl">首页</div></div>
+      <div class="tab"><div class="ti">▦</div><div class="tl">倒数日</div></div>
+      <div class="tab"><div class="ti">♥</div><div class="tl">日记</div></div>
+      <div class="tab"><div class="ti">▥</div><div class="tl">统计</div></div>
+      <div class="tab"><div class="ti">☻</div><div class="tl">我的</div></div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const html = document.documentElement;
+  function bind(id, cb){ document.querySelectorAll('#'+id+' button').forEach(b=>b.onclick=()=>{
+    document.querySelectorAll('#'+id+' button').forEach(x=>x.classList.remove('on')); b.classList.add('on'); cb(b.dataset.v);
+  }); }
+  bind('modeSeg', v => html.dataset.mode = v);
+  let priv = false;
+  function apply(){
+    document.querySelectorAll('[data-mask]').forEach(el=>{
+      if(priv){ if(!el.dataset.orig) el.dataset.orig = el.textContent; el.textContent='••••'; }
+      else if(el.dataset.orig){ el.textContent = el.dataset.orig; }
+    });
+    document.getElementById('eye').classList.toggle('act', priv);
+  }
+  bind('privSeg', v => { priv = v==='on'; apply(); });
+  document.getElementById('eye').onclick = ()=>{
+    priv = !priv;
+    document.querySelectorAll('#privSeg button').forEach(b=>b.classList.toggle('on', (b.dataset.v==='on')===priv));
+    apply();
+  };
+  html.dataset.mode='dark';
+</script>
+</body>
+</html>

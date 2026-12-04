@@ -1,0 +1,196 @@
+classDiagram
+    %% ===== 新增：归档领域常量与判定（单一事实来源）=====
+    class Archive {
+        <<object>>
+        +String CATEGORY_ID = "builtin-archive"
+        +String CATEGORY_NAME = "归档"
+        +String ICON_KEY = "book"
+        +String COLOR = "#8E9AAF"
+        +isArchived(e: CountdownEntity) Boolean
+        +isArchiveCategory(c: CategoryEntity) Boolean
+        +isUiEnded(e: CountdownEntity, a: Anchor) Boolean
+    }
+
+    %% ===== 重复引擎锚点（判定结束态的输入）=====
+    class Anchor {
+        +Boolean valid
+        +LocalDate nextDate
+        +Int remainingDays
+        +Boolean isToday
+        +Boolean ended
+    }
+    class RecurrenceEngine {
+        <<object>>
+        +anchorFor(e: CountdownEntity, today: LocalDate) Anchor
+        +parseRepeatUnit(raw: String) RepeatUnit
+    }
+
+    %% ===== 数据模型（无字段变更、DB 保持 v11、无迁移）=====
+    class CountdownEntity {
+        +String id
+        +String title
+        +String targetDate
+        +String category
+        +String tone
+        +Int sortOrder
+        +Int remindDays
+        +String note
+        +String displayType
+        +String repeatUnit
+        +isArchived() Boolean
+    }
+    class CategoryEntity {
+        +String id
+        +String name
+        +String icon
+        +String color
+        +Long createdAt
+    }
+
+    %% ===== 既有 DAO（无接口变更）=====
+    class CountdownDao {
+        <<interface>>
+        +all() Flow~List~CountdownEntity~~
+        +byId(id: String) CountdownEntity
+        +insert(item: CountdownEntity)
+        +update(item: CountdownEntity)
+        +delete(item: CountdownEntity)
+        +updateSortOrder(id: String, order: Int)
+    }
+    class CategoryDao {
+        <<interface>>
+        +all() Flow~List~CategoryEntity~~
+        +insert(item: CategoryEntity)
+        +update(item: CategoryEntity)
+        +delete(item: CategoryEntity)
+    }
+
+    %% ===== ViewModel：新增归档操作 + 分类保护守卫 =====
+    class AppViewModel {
+        +StateFlow~List~CountdownEntity~~ countdowns
+        +StateFlow~List~CategoryEntity~~ categories
+        +ensureArchiveCategory() Job
+        +setCountdownCategory(id: String, name: String) Job
+        +archiveCountdown(id: String) Job
+        +unarchiveCountdown(id: String, targetName: String) Job
+        +autoArchiveEnded(today: LocalDate) Job
+        +addCategory(name, icon, color, onResult) Job
+        +updateCategory(item, name, icon, color, onResult) Job
+        +removeCategory(item) Job
+        +deleteCountdown(item) Job
+        +reorderCountdowns(orderedIds: List~String~) Job
+        +clearAllData() Job
+    }
+
+    %% ===== 新增：左右滑组件 =====
+    class SwipeableRow {
+        <<Composable>>
+        +Float offsetX
+        +Dp revealWidth
+        +SwipeAction startAction
+        +SwipeAction endAction
+        +String expandedRowId
+        +onArchive() Unit
+        +onDelete() Unit
+        +onRestore() Unit
+        +resolveDirection(dx, dy, slop) SwipeDirection
+        +snapTo(target: Float) Unit
+    }
+    class SwipeAction {
+        <<data class>>
+        +String label
+        +Color background
+        +Boolean danger
+        +onClick() Unit
+    }
+    class SwipeDirection {
+        <<enumeration>>
+        NONE
+        HORIZONTAL
+        VERTICAL
+    }
+
+    %% ===== 既有 UI 组件（改动点）=====
+    class ReorderableColumn {
+        <<Composable>>
+        +List~T~ items
+        +Boolean enabled
+        +onReorder(from: Int, to: Int)
+        +detectDragGesturesAfterLongPress() Unit
+    }
+    class CountdownListScreen {
+        <<Composable>>
+        +String filter
+        +List~CountdownEntity~ visible
+        +Boolean canDrag
+        +isArchiveView() Boolean
+        +reorderAll(from, to) Unit
+    }
+    class CountdownRow {
+        <<Composable>>
+        +CountdownEntity item
+        +Boolean dragging
+    }
+    class CategoryManageDialog {
+        <<Composable>>
+        +编辑入口按 id 屏蔽归档分类
+        +删除入口按 id 屏蔽归档分类
+    }
+    class ArchiveCategoryPickerDialog {
+        <<Composable>>
+        <<新增>>
+        +onPick(name: String) Unit
+        +移出前统一做结束态检查
+    }
+    class CountdownDetailScreen {
+        <<Composable>>
+        +归档项显示「移出归档」按钮
+    }
+    class HomeScreen {
+        <<Composable>>
+        +hero / upcoming 排除归档
+    }
+    class Notifier {
+        <<object>>
+        +dueItems(items, today) List~CountdownEntity~
+        +checkAndNotify(context, items) Unit
+    }
+    class CountdownWidget {
+        +provideGlance(context, id) Unit
+        +过滤归档后回落 lastSelected
+    }
+    class WidgetConfigActivity {
+        +选择列表排除归档
+    }
+    class Design {
+        +categoryIconKey(name, categories) String
+        +categoryColor(name, categories) Color
+        +归档分类兜底图标与颜色
+    }
+
+    %% ===== 关系 =====
+    RecurrenceEngine --> Anchor : 产出
+    Archive ..> Anchor : isUiEnded 输入
+    Archive ..> RecurrenceEngine : 辅助判定
+    CountdownEntity ..> RecurrenceEngine : anchorFor 求值
+    AppViewModel --> RecurrenceEngine : 结束态扫描
+    AppViewModel --> CountdownDao : 读写倒数日
+    AppViewModel --> CategoryDao : 读写分类
+    AppViewModel ..> Archive : 使用常量与判定
+    CountdownEntity ..> Archive : isArchived 扩展
+    CountdownListScreen --> SwipeableRow : 包裹每一行
+    CountdownListScreen --> ReorderableColumn : 长按拖动列表
+    CountdownListScreen --> CountdownRow : 行内容
+    CountdownRow --> CountdownRowContent : 复用样式
+    SwipeableRow --> SwipeAction : 暴露动作按钮
+    SwipeableRow ..> SwipeDirection : 手势消歧结果
+    SwipeableRow --> AppViewModel : archive / delete / restore
+    CountdownListScreen --> ArchiveCategoryPickerDialog : 归档区移回
+    CountdownDetailScreen --> ArchiveCategoryPickerDialog : 编辑改分类
+    CountdownListScreen --> CategoryManageDialog : 表单内分类管理
+    CategoryManageDialog --> AppViewModel : 受保护的增删改
+    HomeScreen ..> Archive : 排除归档
+    Notifier ..> Archive : 排除归档
+    CountdownWidget ..> Archive : 排除归档
+    WidgetConfigActivity ..> Archive : 排除归档
+    Design ..> Archive : 兜底图标颜色

@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>双向倒数日 · 氛围卡片三方案</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-font-smoothing:antialiased}
+html[data-theme="dark"]{
+  --page:#0a0c14;--text:#EDF1FB;--sub:#93A0B8;--dim:#68748c;--stroke:rgba(255,255,255,.1);
+  --past:#5FD9C4;--future:#A9B9FF;--today:#F5C46B;--accent:#6C86F5;--bg:#0d121c;--bar:rgba(16,22,34,.94);
+}
+html[data-theme="light"]{
+  --page:#e6eaf2;--text:#1e2638;--sub:#6E7A93;--dim:#98a3b8;--stroke:rgba(30,45,80,.12);
+  --past:#0f8f7e;--future:#4159c9;--today:#c07f14;--accent:#4f6bed;--bg:#eef2f9;--bar:rgba(255,255,255,.95);
+}
+body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;background:var(--page);color:var(--text);padding:26px 18px 50px;line-height:1.45}
+.wrap{max-width:1080px;margin:0 auto}
+h1{font-size:21px;font-weight:700}
+.sub{font-size:12px;color:var(--sub);margin-top:5px;max-width:820px}
+.bar{display:flex;gap:10px;align-items:center;margin:12px 0 22px}
+.bar button{background:rgba(127,140,170,.14);border:1px solid var(--stroke);color:var(--sub);padding:7px 13px;border-radius:8px;font-size:12px;cursor:pointer}
+.bar .tip{font-size:11px;color:var(--dim)}
+.grid{display:flex;flex-wrap:wrap;gap:30px;justify-content:center;align-items:flex-start}
+.unit{display:flex;flex-direction:column;align-items:center;gap:10px}
+.ulabel{font-size:14px;font-weight:700;color:var(--text)}
+.ulabel span{color:var(--accent)}
+.udesc{font-size:11px;color:var(--sub);text-align:center;max-width:300px;line-height:1.6}
+
+/* 大屏手机：原尺寸展示，不再缩放 */
+.phone{width:344px;height:700px;border-radius:44px;padding:9px;position:relative;
+  background:linear-gradient(160deg,#333a4d,#0c1018);box-shadow:0 24px 60px rgba(0,0,0,.5),inset 0 0 0 2px #000}
+html[data-theme="light"] .phone{background:linear-gradient(160deg,#cdd6e6,#98a6bd)}
+.screen{width:100%;height:100%;border-radius:36px;overflow:hidden;display:flex;flex-direction:column;background:var(--bg);position:relative}
+.status{height:40px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 24px;font-size:12.5px;color:var(--text);font-weight:600;z-index:3}
+.status .ic{font-size:11px;color:var(--sub)}
+.appbar{height:52px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 18px;z-index:3}
+.appbar b{font-size:20px;font-weight:700;color:var(--text)}
+.appbar .ab{width:32px;height:32px;border-radius:10px;background:rgba(127,140,170,.14);display:flex;align-items:center;justify-content:center;font-size:16px;color:var(--sub)}
+.list{flex:1;overflow:hidden;padding:6px 14px 14px;z-index:3;display:flex;flex-direction:column;gap:11px}
+
+/* ===== 方案A：大幅氛围卡（The Day / Time 时间卡风格） ===== */
+.bgwrap{position:relative}
+.aura{position:absolute;inset:0;pointer-events:none;z-index:0}
+.blb{position:absolute;border-radius:50%;filter:blur(50px)}
+.a1{width:260px;height:260px;background:#3a4d9e;top:-70px;left:-60px;opacity:.5}
+.a2{width:220px;height:220px;background:#2e8f86;bottom:40px;right:-80px;opacity:.38}
+.photo-card{height:118px;border-radius:18px;position:relative;overflow:hidden;flex-shrink:0;box-shadow:0 10px 26px rgba(0,0,0,.3)}
+.photo-card .ph{position:absolute;inset:0}
+.photo-card .veil{position:absolute;inset:0;background:linear-gradient(90deg,rgba(8,10,20,.62),rgba(8,10,20,.12))}
+.photo-card .ct{position:absolute;inset:0;padding:14px 16px;display:flex;flex-direction:column;justify-content:space-between;color:#fff}
+.photo-card .ct .t{font-size:15px;font-weight:700;text-shadow:0 1px 4px rgba(0,0,0,.4)}
+.photo-card .ct .d{font-size:10.5px;opacity:.85}
+.photo-card .ct .bot{display:flex;align-items:flex-end;justify-content:space-between}
+.photo-card .big{font-size:34px;font-weight:800;line-height:1;text-shadow:0 2px 8px rgba(0,0,0,.35);font-variant-numeric:tabular-nums}
+.photo-card .big small{font-size:12px;font-weight:600;margin-left:3px}
+.photo-card .side{text-align:right;font-size:10px;line-height:1.5;opacity:.92}
+.photo-card .side b{font-size:13px;font-weight:800}
+.past-c{color:#8FF0DC} .fut-c{color:#C3D0FF} .tdy-c{color:#FFD98A}
+
+/* ===== 方案B：色带大数字卡（Time 时间卡风格） ===== */
+.bcard{height:96px;border-radius:17px;position:relative;overflow:hidden;flex-shrink:0;box-shadow:0 8px 22px rgba(0,0,0,.22)}
+.bcard .fill{position:absolute;inset:0}
+.bcard .ct{position:absolute;inset:0;padding:13px 16px;display:flex;align-items:center;justify-content:space-between;color:#fff}
+.bcard .ct .ttl{font-size:15px;font-weight:700}
+.bcard .ct .st{font-size:10px;opacity:.82;margin-top:3px}
+.bcard .ct .num{font-size:30px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
+.bcard .ct .num small{font-size:11px;font-weight:600;margin-left:2px;opacity:.9}
+.bcard .ct .aux{font-size:9.5px;opacity:.85;text-align:right;margin-top:5px}
+
+/* ===== 方案C：精致毛玻璃卡（Dribbble 渐变+阴影） ===== */
+.glow2{position:absolute;inset:0;pointer-events:none;z-index:0}
+.gl{position:absolute;border-radius:50%;filter:blur(46px)}
+.c1{width:240px;height:240px;background:#5b6ed8;top:-50px;left:-50px;opacity:.5}
+.c2{width:200px;height:200px;background:#c46ba0;bottom:20px;right:-70px;opacity:.4}
+.gcard{height:104px;border-radius:17px;flex-shrink:0;padding:13px 15px;background:rgba(255,255,255,.085);border:1px solid rgba(255,255,255,.16);backdrop-filter:blur(14px);box-shadow:0 10px 28px rgba(0,0,0,.25);display:flex;flex-direction:column;justify-content:space-between;position:relative;z-index:1}
+html[data-theme="light"] .gcard{background:rgba(255,255,255,.72);border-color:rgba(255,255,255,.92)}
+.gcard .top{display:flex;align-items:center;gap:7px;color:var(--text)}
+.gcard .top .ttl{font-size:14px;font-weight:700}
+.gcard .top .tag{margin-left:auto;font-size:9px;padding:2px 7px;border-radius:20px;background:rgba(127,140,170,.2)}
+.gcard .bot{display:flex;align-items:flex-end;justify-content:space-between;color:var(--text)}
+.gcard .bot .num{font-size:29px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
+.gcard .bot .num small{font-size:11px;font-weight:600;margin-left:2px;color:var(--sub)}
+.gcard .bot .aux{font-size:9.5px;color:var(--sub);text-align:right;line-height:1.5}
+
+.tabbar{height:60px;flex:none;display:flex;align-items:center;justify-content:space-around;border-top:1px solid var(--stroke);background:var(--bar);z-index:3}
+.tab{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:48px}
+.tab i{font-size:18px;font-style:normal;color:var(--sub);line-height:1}
+.tab span{font-size:10px;color:var(--sub)}
+.tab.on i,.tab.on span{color:var(--accent);font-weight:700}
+.foot{font-size:11px;color:var(--dim);margin-top:26px;line-height:1.8;max-width:820px;text-align:center}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>双向倒数日 · 氛围卡片三方案</h1>
+  <p class="sub">这次不再把手机缩成小图塞网格，而是 1:1 展示真机尺寸，走「大图氛围 + 留白 + 精致阴影」路线——这才是 The Day / Time 时间卡那种"颜值型"倒数日的核心。每台手机 4 张卡覆盖双向/单向/今天，遵守同一套主辅位 + 语义色规则。</p>
+  <div class="bar">
+    <button id="themeBtn">切换到浅色</button>
+    <span class="tip">青绿=已过　蓝紫=还有　橙金=今天</span>
+  </div>
+  <div class="grid" id="grid"></div>
+  <p class="foot">三方案：A 大幅氛围卡（美图+渐变遮罩，主数字压在图上）· B 色带大数字卡（Time 风格，整卡纯色+大数字）· C 毛玻璃渐变卡（Dribbble 风格，光晕背景+磨砂卡）。仅视觉稿，未改源码。</p>
+</div>
+<script>
+var items=[
+  {emoji:'💍',title:'结婚纪念日',st:'2027.03.30 · 每年',past:2502,future:128,aux:'还 128 天'},
+  {emoji:'❤️',title:'在一起的日子',st:'每月 12 日',past:1286,future:19,aux:'还 19 天'},
+  {emoji:'🎓',title:'大学毕业',st:'2006.07.05 · 已 7364 天',past:7364,future:null,aux:'始于 2006.07.05'},
+  {emoji:'📝',title:'期末考试',st:'11.24 · 就是今天',past:null,future:0,aux:'就是今天'}
+];
+function fmt(n){return (n===null||n===undefined)?'':n.toLocaleString('zh-CN')}
+function today(it){return it.future===0}
+function hp(it){return it.past!==null&&it.past!==undefined}
+function hf(it){return it.future!==null&&it.future!==undefined}
+function mainVal(it){if(today(it))return '今天';if(hf(it))return fmt(it.future);return fmt(it.past)}
+function mainCls(it){return today(it)?'tdy-c':(hf(it)?'fut-c':'past-c')}
+function aux(it){
+  if(today(it))return '就是今天';
+  if(hp(it)&&hf(it))return '已过 '+fmt(it.past)+' 天';
+  return it.aux;
+}
+
+/* A 大幅氛围卡：CSS 渐变模拟图片氛围 */
+var sceneA=[
+ 'linear-gradient(135deg,#4a3f7a 0%,#8a5a86 45%,#d0887c 100%)',
+ 'linear-gradient(135deg,#7a3f5e 0%,#c05f7e 50%,#e0938c 100%)',
+ 'linear-gradient(135deg,#2f6e70 0%,#3f9c8e 50%,#7fc9a8 100%)',
+ 'linear-gradient(135deg,#8a5a2a 0%,#c08535 50%,#e0b45c 100%)'
+];
+function A(){return items.map(function(it,i){
+  return '<div class="photo-card"><div class="ph" style="background:'+sceneA[i]+'"></div><div class="veil"></div>'+
+   '<div class="ct"><div><div class="t">'+it.emoji+' '+it.title+'</div><div class="d">'+it.st+'</div></div>'+
+   '<div class="bot"><div class="big '+mainCls(it)+'">'+mainVal(it)+'<small>天</small></div><div class="side">'+aux(it)+'</div></div></div></div>';
+}).join('')}
+
+/* B 色带大数字卡 */
+var sceneB=[
+ 'linear-gradient(135deg,#5566c4,#8a6fd8)',
+ 'linear-gradient(135deg,#d06b90,#c463a8)',
+ 'linear-gradient(135deg,#2f9c8e,#3fae95)',
+ 'linear-gradient(135deg,#d99a3f,#e0b45c)'
+];
+function B(){return items.map(function(it,i){
+  return '<div class="bcard"><div class="fill" style="background:'+sceneB[i]+'"></div><div class="ct">'+
+   '<div><div class="ttl">'+it.emoji+' '+it.title+'</div><div class="st">'+it.st+'</div></div>'+
+   '<div><div class="num">'+mainVal(it)+'<small>天</small></div><div class="aux">'+aux(it)+'</div></div></div></div>';
+}).join('')}
+
+/* C 毛玻璃渐变卡 */
+function C(){return '<div class="glow2"><div class="gl c1"></div><div class="gl c2"></div></div>'+items.map(function(it){
+  var tag=today(it)?'今天':(hp(it)&&hf(it)?'双向':(hf(it)?'倒数':'正数'));
+  return '<div class="gcard"><div class="top"><span style="font-size:16px">'+it.emoji+'</span><div class="ttl">'+it.title+'</div><div class="tag">'+tag+'</div></div>'+
+   '<div class="bot"><div class="num '+mainCls(it)+'">'+mainVal(it)+'<small>天</small></div><div class="aux">'+it.st+'<br>'+aux(it)+'</div></div></div>';
+}).join('')}
+
+var schemes=[
+  {n:'A 大幅氛围卡',d:'The Day / Time 时间卡风格：美图质感 + 渐变遮罩，主数字压在图上，一屏 4 张精致大卡。',r:A,aurora:true},
+  {n:'B 色带大数字卡',d:'Time 时间卡风格：整张纯色卡 + 超大数字，滑动有满足感，颜色区分事件。',r:B,aurora:false},
+  {n:'C 毛玻璃渐变卡',d:'Dribbble 风格：光晕背景 + 磨砂卡，柔和阴影，颜色语义恒定。',r:C,aurora:false}
+];
+function shell(inner,aurora){return '<div class="phone"><div class="screen">'+
+ (aurora?'<div class="aura"><div class="blb a1"></div><div class="blb a2"></div></div>':'')+
+ '<div class="status"><span>20:52</span><span class="ic">▮▮▮ ◔ ▰</span></div>'+
+ '<div class="appbar"><b>倒数日</b><div class="ab">＋</div></div>'+
+ '<div class="list">'+inner+'</div>'+
+ '<div class="tabbar"><div class="tab"><i>⌂</i><span>首页</span></div><div class="tab on"><i>◷</i><span>倒数日</span></div><div class="tab"><i>✎</i><span>记录</span></div><div class="tab"><i>☺</i><span>我的</span></div></div>'+
+ '</div></div>'}
+var grid=document.getElementById('grid');
+schemes.forEach(function(s){
+  var el=document.createElement('div');el.className='unit';
+  el.innerHTML='<div class="ulabel"><span>'+s.n+'</span></div><div class="udesc">'+s.d+'</div>'+shell(s.r(),s.aurora);
+  grid.appendChild(el);
+});
+document.getElementById('themeBtn').onclick=function(){
+  var c=document.documentElement.dataset.theme;
+  document.documentElement.dataset.theme=c==='dark'?'light':'dark';
+  this.textContent=c==='dark'?'切换到深色':'切换到浅色';
+};
+</script>
+</body>
+</html>

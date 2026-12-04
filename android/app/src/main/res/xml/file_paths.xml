@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<paths>
+    <!-- 更新包目录：应用外部私有 Download 目录（DownloadManager 有写权限；安装后下次启动自动清理） -->
+    <external-files-path name="updates" path="Download/" />
+</paths>

@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>日常记录 · 字母 D 艺术字图标预览</title>
+<style>
+  :root {
+    --primary: #4F6BED;
+    --highlight: #8FA4FF;
+    --shadow: #3B52C4;
+    --ink: #1B2340;
+    --muted: #6C7899;
+    --line: #E3E9FF;
+  }
+
+  * { box-sizing: border-box; }
+
+  html, body { min-height: 100%; }
+
+  body {
+    margin: 0;
+    padding: 56px 24px 44px;
+    display: flex;
+    justify-content: center;
+    color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+                 "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    background:
+      radial-gradient(circle at 10% 4%, rgba(143, 164, 255, .34) 0, transparent 30%),
+      radial-gradient(circle at 92% 94%, rgba(79, 107, 237, .16) 0, transparent 34%),
+      #F6F8FF;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .page { width: min(1040px, 100%); }
+
+  header { text-align: center; margin-bottom: 38px; }
+
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 7px 15px 7px 8px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: rgba(255, 255, 255, .82);
+    box-shadow: 0 6px 18px rgba(59, 82, 196, .08);
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: .04em;
+    color: #42527F;
+  }
+
+  .brand-mark {
+    width: 26px;
+    height: 26px;
+    border-radius: 8px;
+    background: var(--primary);
+    display: grid;
+    place-items: center;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .3);
+  }
+
+  .brand-mark svg { width: 20px; height: 20px; }
+
+  h1 {
+    margin: 20px 0 8px;
+    font-size: clamp(26px, 4vw, 38px);
+    font-weight: 750;
+    letter-spacing: -.025em;
+    line-height: 1.2;
+  }
+
+  h1 span {
+    background: linear-gradient(120deg, #3B52C4 0%, #4F6BED 48%, #8FA4FF 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  .subtitle {
+    margin: 0;
+    font-size: 14px;
+    letter-spacing: .16em;
+    color: var(--muted);
+  }
+
+  .cards {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+  }
+
+  .card {
+    background: rgba(255, 255, 255, .92);
+    border: 1px solid var(--line);
+    border-radius: 22px;
+    padding: 26px 20px 20px;
+    text-align: center;
+    box-shadow: 0 16px 38px rgba(45, 64, 150, .09);
+    transition: transform .25s ease, box-shadow .25s ease;
+  }
+
+  .card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 22px 46px rgba(45, 64, 150, .16);
+  }
+
+  .card-tag {
+    display: inline-block;
+    margin-bottom: 18px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: .18em;
+    color: #8A97BE;
+  }
+
+  .tile-stage {
+    height: 168px;
+    display: grid;
+    place-items: center;
+  }
+
+  .tile {
+    position: relative;
+    width: 144px;
+    height: 144px;
+    display: grid;
+    place-items: center;
+    isolation: isolate;
+  }
+
+  .tile-square {
+    border-radius: 34px;
+    background: var(--primary);
+    box-shadow:
+      0 20px 34px rgba(59, 82, 196, .3),
+      inset 0 1px 0 rgba(255, 255, 255, .26);
+  }
+
+  .tile-circle {
+    border-radius: 50%;
+    background: var(--primary);
+    box-shadow:
+      0 20px 34px rgba(59, 82, 196, .3),
+      inset 0 1px 0 rgba(255, 255, 255, .26);
+  }
+
+  .tile-dark {
+    border-radius: 34px;
+    background: radial-gradient(circle at 30% 24%, #27346B 0%, #111730 68%, #0C1126 100%);
+    box-shadow:
+      0 22px 38px rgba(12, 17, 38, .36),
+      inset 0 1px 0 rgba(255, 255, 255, .1);
+  }
+
+  .tile::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: radial-gradient(circle at 27% 18%, rgba(255, 255, 255, .22), transparent 56%);
+    pointer-events: none;
+  }
+
+  .tile-dark::before {
+    inset: 16px;
+    background: rgba(79, 107, 237, .38);
+    filter: blur(26px);
+    border-radius: 50%;
+  }
+
+  .icon {
+    position: relative;
+    z-index: 1;
+    width: 108px;
+    height: 108px;
+    display: block;
+  }
+
+  .tile-dark .icon {
+    filter: drop-shadow(0 8px 9px rgba(8, 12, 32, .62));
+  }
+
+  .card-name {
+    margin-top: 14px;
+    font-size: 15px;
+    font-weight: 650;
+    letter-spacing: .02em;
+  }
+
+  .card-desc {
+    margin-top: 5px;
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  .notes {
+    margin-top: 28px;
+    padding: 22px 26px;
+    border: 1px solid var(--line);
+    border-radius: 20px;
+    background: rgba(255, 255, 255, .7);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 18px 26px;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .note-copy {
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: .06em;
+    color: #39477A;
+  }
+
+  .chips { display: flex; flex-wrap: wrap; gap: 9px; }
+
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 6px 11px;
+    border: 1px solid #E7ECFA;
+    border-radius: 999px;
+    background: #FFF;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: .04em;
+    color: #56628B;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .dot { width: 11px; height: 11px; border-radius: 50%; }
+
+  .footer {
+    margin-top: 18px;
+    text-align: center;
+    font-size: 11px;
+    letter-spacing: .14em;
+    color: #97A2C4;
+  }
+
+  .svg-defs { position: absolute; width: 0; height: 0; overflow: hidden; }
+
+  @media (max-width: 760px) {
+    body { padding: 34px 16px; }
+    .cards { grid-template-columns: 1fr; gap: 14px; }
+    .card { padding: 20px 16px 17px; }
+    .tile-stage { height: 156px; }
+    .tile { width: 132px; height: 132px; }
+    .icon { width: 100px; height: 100px; }
+    .notes { padding: 18px; justify-content: center; text-align: center; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Shared vector definition. Geometry mirrors ic_launcher_foreground.xml exactly. -->
+<svg class="svg-defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+  <defs>
+    <linearGradient id="dFace" gradientUnits="userSpaceOnUse" x1="34" y1="30" x2="76" y2="78">
+      <stop offset="0" stop-color="#8FA4FF" />
+      <stop offset="1" stop-color="#5571EE" />
+    </linearGradient>
+
+    <!-- Art variant: flowing orbit + tri-tone face -->
+    <linearGradient id="orbitGrad" gradientUnits="userSpaceOnUse" x1="24" y1="24" x2="84" y2="84">
+      <stop offset="0" stop-color="#6EE7F5" />
+      <stop offset="1" stop-color="#A78BFA" />
+    </linearGradient>
+    <linearGradient id="artFace" gradientUnits="userSpaceOnUse" x1="34" y1="30" x2="76" y2="78">
+      <stop offset="0" stop-color="#AFBEFF" />
+      <stop offset="0.5" stop-color="#4F6BED" />
+      <stop offset="1" stop-color="#6E5BF0" />
+    </linearGradient>
+
+    <symbol id="d-mark" viewBox="0 0 108 108">
+      <!-- deep extrusion -->
+      <g transform="translate(2.2 3)">
+        <path d="M35.5,30 L46,30 A30,24 0 0 1 46,78 L35.5,78 C33.6,78 32,76.4 32,74.5 L32,33.5 C32,31.6 33.6,30 35.5,30 Z M46,68 A16,14 0 0 0 46,40 Z" fill="#2B3A91" />
+      </g>
+      <!-- mid extrusion -->
+      <g transform="translate(1.1 1.6)">
+        <path d="M35.5,30 L46,30 A30,24 0 0 1 46,78 L35.5,78 C33.6,78 32,76.4 32,74.5 L32,33.5 C32,31.6 33.6,30 35.5,30 Z M46,68 A16,14 0 0 0 46,40 Z" fill="#3B52C4" />
+      </g>
+      <!-- solid base + gradient face -->
+      <path d="M35.5,30 L46,30 A30,24 0 0 1 46,78 L35.5,78 C33.6,78 32,76.4 32,74.5 L32,33.5 C32,31.6 33.6,30 35.5,30 Z M46,68 A16,14 0 0 0 46,40 Z" fill="#6C86F1" />
+      <path d="M35.5,30 L46,30 A30,24 0 0 1 46,78 L35.5,78 C33.6,78 32,76.4 32,74.5 L32,33.5 C32,31.6 33.6,30 35.5,30 Z M46,68 A16,14 0 0 0 46,40 Z" fill="url(#dFace)" />
+      <!-- inner counter wall -->
+      <path d="M46,41 C54.8,41 61,46.6 61,54" fill="none" stroke="#3046B3" stroke-width="1.6" stroke-linecap="round" opacity="0.55" />
+      <!-- bevels and specular -->
+      <path d="M35.5,31.6 L46,31.6 C61.4,31.6 73,40.3 74.6,52.6" fill="none" stroke="#C7D4FF" stroke-width="1.7" stroke-linecap="round" opacity="0.85" />
+      <path d="M33.4,36.5 L33.4,70" fill="none" stroke="#B9C9FF" stroke-width="1.5" stroke-linecap="round" opacity="0.6" />
+      <path d="M52,36.4 C57.5,37.3 62,41 64.6,46" fill="none" stroke="#E3EAFF" stroke-width="2.1" stroke-linecap="round" opacity="0.8" />
+    </symbol>
+
+    <!-- ===== Art variant: SAFE-ZONE FIT — all decor inside the 66dp safe circle ===== -->
+    <symbol id="d-mark-art" viewBox="0 0 108 108">
+      <!-- orbit arc at radius 30, fully inside safe circle -->
+      <path d="M31.02,34.72 L35.53,30.36 L40.85,27.04 L46.74,24.89 L52.95,24.02 L59.21,24.46 L65.24,26.18 L70.78,29.13 L75.58,33.16 L79.44,38.10 L82.19,43.74 L83.71,49.82 L83.93,56.09 L82.84,62.27 L80.49,68.08 L76.98,73.28"
+            fill="none" stroke="url(#orbitGrad)" stroke-width="2.6"
+            stroke-linecap="round" stroke-linejoin="round" opacity="0.92" />
+      <!-- second thin inner trail -->
+      <path d="M34.30,36.80 L38.40,32.90 L43.20,30.00 L48.50,28.30 L54.00,27.80 L59.50,28.30 L64.80,30.00 L69.60,32.90 L73.70,36.80 L76.90,41.60 L79.20,47.00 L80.40,52.70 L80.40,58.30 L79.20,64.00 L76.90,69.40 L73.70,74.20"
+            fill="none" stroke="#C7D4FF" stroke-width="1.1"
+            stroke-linecap="round" stroke-linejoin="round" opacity="0.5" />
+      <!-- glowing beads at the trail ends -->
+      <circle cx="32.17" cy="35.68" r="4.5" fill="#6EE7F5" opacity="0.22" />
+      <circle cx="32.17" cy="35.68" r="2.2" fill="#6EE7F5" />
+      <circle cx="75.83" cy="72.32" r="4.5" fill="#A78BFA" opacity="0.2" />
+      <circle cx="75.83" cy="72.32" r="2.2" fill="#A78BFA" />
+      <!-- two sparkle stars, inside the safe circle -->
+      <path d="M54,20.5 L55.0,23.4 L58.0,24.4 L55.0,25.4 L54,28.3 L53.0,25.4 L50.0,24.4 L53.0,23.4 Z"
+            fill="#FFFFFF" opacity="0.95" />
+      <path d="M84,50.5 L84.8,52.7 L87.0,53.5 L84.8,54.3 L84,56.5 L83.2,54.3 L81.0,53.5 L83.2,52.7 Z"
+            fill="#C7D4FF" opacity="0.85" />
+
+      <!-- the extruded D, scaled 0.9 around center, tri-tone face -->
+      <g transform="translate(54 54) scale(0.9) translate(-54 -54)">
+        <g transform="translate(2.0 2.6)">
+          <path d="M35.5,30 L46,30 A30,24 0 0 1 46,78 L35.5,78 C33.6,78 32,76.4 32,74.5 L32,33.5 C32,31.6 33.6,30 35.5,30 Z M46,68 A16,14 0 0 0 46,40 Z" fill="#221B6E" />
+        </g>
+        <g transform="translate(1.0 1.3)">
+          <path d="M35.5,30 L46,30 A30,24 0 0 1 46,78 L35.5,78 C33.6,78 32,76.4 32,74.5 L32,33.5 C32,31.6 33.6,30 35.5,30 Z M46,68 A16,14 0 0 0 46,40 Z" fill="#4B3BB0" />
+        </g>
+        <path d="M35.5,30 L46,30 A30,24 0 0 1 46,78 L35.5,78 C33.6,78 32,76.4 32,74.5 L32,33.5 C32,31.6 33.6,30 35.5,30 Z M46,68 A16,14 0 0 0 46,40 Z" fill="#6C86F1" />
+        <path d="M35.5,30 L46,30 A30,24 0 0 1 46,78 L35.5,78 C33.6,78 32,76.4 32,74.5 L32,33.5 C32,31.6 33.6,30 35.5,30 Z M46,68 A16,14 0 0 0 46,40 Z" fill="url(#artFace)" />
+        <path d="M46,41 C54.8,41 61,46.6 61,54" fill="none" stroke="#3046B3" stroke-width="1.6" stroke-linecap="round" opacity="0.55" />
+        <path d="M35.5,31.6 L46,31.6 C61.4,31.6 73,40.3 74.6,52.6" fill="none" stroke="#DCE4FF" stroke-width="1.7" stroke-linecap="round" opacity="0.9" />
+        <path d="M33.4,36.5 L33.4,70" fill="none" stroke="#C7D4FF" stroke-width="1.5" stroke-linecap="round" opacity="0.6" />
+        <path d="M52,36.4 C57.5,37.3 62,41 64.6,46" fill="none" stroke="#F0F3FF" stroke-width="2.1" stroke-linecap="round" opacity="0.85" />
+      </g>
+    </symbol>
+  </defs>
+</svg>
+
+<div class="page">
+  <header>
+    <div class="brand">
+      <span class="brand-mark"><svg viewBox="0 0 108 108"><use href="#d-mark" /></svg></span>
+      DAILY · 日常记录
+    </div>
+    <h1>字母 <span>D</span> 艺术字图标</h1>
+    <p class="subtitle">立体简洁 · 冷靛蓝 · 字母 D</p>
+  </header>
+
+  <section class="cards">
+    <article class="card">
+      <span class="card-tag">01 / ART EDITION</span>
+      <div class="tile-stage">
+        <div class="tile tile-square">
+          <svg class="icon" viewBox="0 0 108 108" role="img" aria-label="冷靛蓝方砖上的艺术版立体字母 D，带流光轨道"><use href="#d-mark-art" /></svg>
+        </div>
+      </div>
+      <div class="card-name">桌面图标 · 艺术版</div>
+      <div class="card-desc">流光环绕 · 三色渐变 · 星芒</div>
+    </article>
+
+    <article class="card">
+      <span class="card-tag">02 / ROUND</span>
+      <div class="tile-stage">
+        <div class="tile tile-circle">
+          <svg class="icon" viewBox="0 0 108 108" role="img" aria-label="圆形图标中的立体字母 D"><use href="#d-mark" /></svg>
+        </div>
+      </div>
+      <div class="card-name">圆形图标</div>
+      <div class="card-desc">自适应遮罩 · 安全区内</div>
+    </article>
+
+    <article class="card">
+      <span class="card-tag">03 / DARK MODE</span>
+      <div class="tile-stage">
+        <div class="tile tile-dark">
+          <svg class="icon" viewBox="0 0 108 108" role="img" aria-label="深色背景上的立体字母 D"><use href="#d-mark" /></svg>
+        </div>
+      </div>
+      <div class="card-name">深色背景</div>
+      <div class="card-desc">高光提亮 · 轮廓清晰</div>
+    </article>
+  </section>
+
+  <section class="notes">
+    <div class="note-copy">立体简洁 · 冷靛蓝 · 字母 D</div>
+    <div class="chips">
+      <span class="chip"><i class="dot" style="background:#4F6BED"></i>主色 #4F6BED</span>
+      <span class="chip"><i class="dot" style="background:#8FA4FF"></i>高光 #8FA4FF</span>
+      <span class="chip"><i class="dot" style="background:#3B52C4"></i>暗部 #3B52C4</span>
+      <span class="chip">108 × 108 · 66dp 安全区</span>
+    </div>
+  </section>
+
+  <div class="footer">PURE VECTOR · NO RASTER · ANDROID ADAPTIVE ICON READY</div>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>双向倒数日 · 双栏并列美化方案</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-font-smoothing:antialiased}
+html[data-theme="dark"]{
+  --page:#080a11;--text:#EDF1FB;--sub:#8E9AB2;--dim:#5e6a82;--stroke:rgba(255,255,255,.09);
+  --bg:#0d111b;--bar:rgba(14,19,30,.95);--accent:#6C86F5;
+  --p1:#8FF0DC;--p2:#3FB9A8;--f1:#C9D4FF;--f2:#7B8FE8;--t1:#FFD98A;--t2:#E0A03E;
+}
+html[data-theme="light"]{
+  --page:#e6eaf2;--text:#1e2638;--sub:#6E7A93;--dim:#98a3b8;--stroke:rgba(30,45,80,.1);
+  --bg:#eef2f9;--bar:rgba(255,255,255,.96);--accent:#4f6bed;
+  --p1:#0f8f7e;--p2:#28a894;--f1:#3b4fb8;--f2:#6379d8;--t1:#b87a17;--t2:#d99a3f;
+}
+body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;background:var(--page);color:var(--text);padding:26px 18px 50px;line-height:1.45}
+.wrap{max-width:1160px;margin:0 auto}
+h1{font-size:21px;font-weight:700}
+.sub{font-size:12px;color:var(--sub);margin-top:5px;max-width:860px}
+.bar{display:flex;gap:10px;align-items:center;margin:12px 0 24px}
+.bar button{background:rgba(127,140,170,.14);border:1px solid var(--stroke);color:var(--sub);padding:7px 13px;border-radius:8px;font-size:12px;cursor:pointer}
+.bar .tip{font-size:11px;color:var(--dim)}
+.grid{display:flex;flex-wrap:wrap;gap:28px;justify-content:center;align-items:flex-start}
+.unit{display:flex;flex-direction:column;align-items:center;gap:10px}
+.ulabel{font-size:14px;font-weight:700;color:var(--text)}
+.ulabel span{color:var(--accent)}
+.udesc{font-size:11px;color:var(--sub);text-align:center;max-width:320px;line-height:1.6}
+
+/* 真机 1:1 */
+.phone{width:344px;height:700px;border-radius:44px;padding:9px;position:relative;
+  background:linear-gradient(160deg,#333a4d,#0c1018);box-shadow:0 24px 60px rgba(0,0,0,.5),inset 0 0 0 2px #000}
+html[data-theme="light"] .phone{background:linear-gradient(160deg,#cdd6e6,#98a6bd)}
+.screen{width:100%;height:100%;border-radius:36px;overflow:hidden;display:flex;flex-direction:column;background:var(--bg);position:relative}
+.status{height:40px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 24px;font-size:12.5px;color:var(--text);font-weight:600;z-index:3}
+.status .ic{font-size:11px;color:var(--sub)}
+.appbar{height:52px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 18px;z-index:3}
+.appbar b{font-size:20px;font-weight:700;color:var(--text)}
+.appbar .acts{display:flex;gap:8px}
+.appbar .ab{width:32px;height:32px;border-radius:11px;background:rgba(127,140,170,.14);display:flex;align-items:center;justify-content:center;font-size:16px;color:var(--sub)}
+.appbar .ab.add{background:var(--accent);color:#fff;box-shadow:0 4px 12px rgba(108,134,245,.35)}
+.chips{display:flex;gap:7px;padding:0 16px 6px;z-index:3;flex:none}
+.chips span{font-size:11.5px;color:var(--sub);border:1px solid var(--stroke);border-radius:20px;padding:5px 12px;white-space:nowrap}
+.chips span.on{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+.list{flex:1;overflow:hidden;padding:8px 14px 14px;z-index:3;display:flex;flex-direction:column;gap:10px}
+
+/* 共用 */
+.emo{font-size:16px}
+.ttl{font-size:14px;font-weight:650;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.st{font-size:10px;color:var(--sub);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vnum{font-variant-numeric:tabular-nums;line-height:1}
+.gp{color:var(--p)}
+.gf{color:var(--f)}
+.gt{color:var(--t)}
+.icoP{background:linear-gradient(135deg,rgba(63,185,168,.22),rgba(63,185,168,.08))}
+.icoF{background:linear-gradient(135deg,rgba(108,134,245,.24),rgba(108,134,245,.08))}
+.icoT{background:linear-gradient(135deg,rgba(224,160,62,.24),rgba(224,160,62,.08))}
+
+/* ===== ① 幻彩双栏：渐变数字 + 顶部微光 + 圆形图标光晕 ===== */
+.holo{position:relative;border-radius:16px;padding:12px 14px;background:rgba(255,255,255,.045);border:1px solid var(--stroke);overflow:hidden}
+.holo::before{content:"";position:absolute;left:12%;right:12%;top:0;height:1px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.35),transparent)}
+.holo .r{display:flex;align-items:center;gap:10px}
+.holo .ico{width:38px;height:38px;border-radius:12px;display:flex;align-items:center;justify-content:center;flex-shrink:0;box-shadow:0 0 18px rgba(108,134,245,.12)}
+.holo .meta{flex:1;min-width:0}
+.holo .cols{display:flex;gap:12px;align-items:center;flex-shrink:0}
+.holo .col{min-width:46px;text-align:right}
+.holo .col .n{font-size:22px;font-weight:800}
+.holo .col .lb{font-size:8.5px;color:var(--sub);margin-top:3px;letter-spacing:.3px}
+.holo .sep{width:1px;height:26px;background:linear-gradient(180deg,transparent,var(--stroke),transparent)}
+
+/* ===== ② 磨砂双栏：毛玻璃 + 双芯片 ===== */
+.frost{position:relative}
+.fglow{position:absolute;inset:0;pointer-events:none;z-index:0}
+.fglow i{position:absolute;border-radius:50%;filter:blur(40px)}
+.fg1{width:200px;height:200px;background:#4a5fc0;top:-40px;left:-40px;opacity:.35}
+.fg2{width:180px;height:180px;background:#2e9c8e;bottom:20px;right:-50px;opacity:.28}
+.fcard{border-radius:16px;padding:11px 12px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.15);backdrop-filter:blur(14px);position:relative;z-index:1;margin-bottom:9px}
+html[data-theme="light"] .fcard{background:rgba(255,255,255,.68)}
+.fcard .top{display:flex;align-items:center;gap:9px}
+.fcard .ico{width:36px;height:36px;border-radius:11px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.fcard .meta{flex:1;min-width:0}
+.fcard .chips2{display:flex;gap:7px;margin-top:9px}
+.fcard .chip{flex:1;border-radius:10px;background:rgba(255,255,255,.06);border:1px solid var(--stroke);padding:6px 9px;text-align:right}
+html[data-theme="light"] .fcard .chip{background:rgba(255,255,255,.55)}
+.fcard .chip .n{font-size:18px;font-weight:800}
+.fcard .chip .lb{font-size:8.5px;color:var(--sub);margin-top:2px}
+
+/* ===== ③ 色带双栏：左侧色条 + 双栏数字（最贴近原版但更精致） ===== */
+.bandcard{border-radius:15px;padding:12px 13px 12px 16px;background:var(--card,#171e2b);border:1px solid var(--stroke);position:relative;overflow:hidden;margin-bottom:9px}
+html[data-theme="dark"] .bandcard{background:#161d2a}
+html[data-theme="light"] .bandcard{background:#fff}
+.bandcard::before{content:"";position:absolute;left:0;top:10px;bottom:10px;width:3px;border-radius:3px}
+.bandcard.bi::before{background:linear-gradient(180deg,var(--p2),var(--f2))}
+.bandcard.po::before{background:linear-gradient(180deg,var(--p1),var(--p2))}
+.bandcard.co::before{background:linear-gradient(180deg,var(--f1),var(--f2))}
+.bandcard.td::before{background:linear-gradient(180deg,var(--t1),var(--t2))}
+.bandcard .r{display:flex;align-items:center;gap:10px}
+.bandcard .ico{width:38px;height:38px;border-radius:11px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.bandcard .meta{flex:1;min-width:0}
+.bandcard .cols{display:flex;gap:11px;align-items:center;flex-shrink:0}
+.bandcard .col{min-width:44px;text-align:right}
+.bandcard .col .n{font-size:21px;font-weight:800}
+.bandcard .col .lb{font-size:8px;color:var(--sub);margin-top:3px}
+.bandcard .sep{width:1px;height:24px;background:var(--stroke)}
+
+/* ===== ④ 极简双栏：无卡片细线分隔 + 衬线大数字 ===== */
+.Plain{padding:11px 4px 12px;border-bottom:1px solid var(--stroke);margin-bottom:2px}
+.Plain .r{display:flex;align-items:center;gap:9px}
+.Plain .ico{width:34px;height:34px;border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:15px}
+.Plain .meta{flex:1;min-width:0}
+.Plain .cols{display:flex;gap:14px;align-items:baseline;flex-shrink:0}
+.Plain .col{text-align:right}
+.Plain .col .n{font-family:Georgia,"Times New Roman",serif;font-size:25px;font-weight:400;letter-spacing:-.5px}
+.Plain .col .lb{font-size:8px;color:var(--dim);margin-top:2px;letter-spacing:.5px}
+
+.tabbar{height:60px;flex:none;display:flex;align-items:center;justify-content:space-around;border-top:1px solid var(--stroke);background:var(--bar);z-index:3}
+.tab{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:48px}
+.tab i{font-size:18px;font-style:normal;color:var(--sub);line-height:1}
+.tab span{font-size:10px;color:var(--sub)}
+.tab.on i,.tab.on span{color:var(--accent);font-weight:700}
+.foot{font-size:11px;color:var(--dim);margin-top:26px;line-height:1.8;max-width:860px;text-align:center}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>双向倒数日 · 双栏并列美化方案</h1>
+  <p class="sub">保留你选中的「双栏并列」信息结构（青绿已过 / 蓝紫还有两栏并排，单向自动只剩一栏），只做视觉精修：渐变数字、顶部微光、圆形图标光晕、毛玻璃、衬线数字等。真机 1:1 尺寸，每个细节都看得清。</p>
+  <div class="bar">
+    <button id="themeBtn">切换到浅色</button>
+    <span class="tip">青绿渐变=已过　蓝紫渐变=还有　橙金渐变=今天</span>
+  </div>
+  <div class="grid" id="grid"></div>
+  <p class="foot">四套精修：①幻彩双栏（渐变数字+微光+图标光晕）· ②磨砂双栏（毛玻璃+双芯片）· ③色带双栏（左侧渐变色条+双栏数字）· ④极简双栏（无卡片细线分隔+衬线数字）。数据结构完全一致，只改视觉。仅设计稿，未改源码。</p>
+</div>
+<script>
+var items=[
+  {emoji:'💍',title:'结婚纪念日',st:'每年重复 · 3月30日',past:2502,future:128,type:'bi'},
+  {emoji:'❤️',title:'在一起的日子',st:'每月12日 · 双向正数',past:1286,future:19,type:'bi'},
+  {emoji:'🎓',title:'大学毕业',st:'2006年7月5日 · 不重复',past:7364,future:null,type:'po'},
+  {emoji:'🎂',title:'妈妈生日',st:'农历十月廿五 · 每年重复',past:null,future:5,type:'co'},
+  {emoji:'📝',title:'期末考试',st:'就是今天 · 11月24日',past:null,future:0,type:'td'}
+];
+function fmt(n){return (n===null||n===undefined)?'':n.toLocaleString('zh-CN')}
+function today(it){return it.future===0}
+function hp(it){return it.past!==null&&it.past!==undefined}
+function hf(it){return it.future!==null&&it.future!==undefined}
+function icoCls(it){return today(it)?'icoT':(it.type==='po'?'icoP':'icoF')}
+function pCol(it){return '<div class="col"><div class="n vnum gp">'+fmt(it.past)+'</div><div class="lb">已过天</div></div>'}
+function fCol(it){return today(it)?'<div class="col"><div class="n vnum gt">今天</div><div class="lb">就是今天</div></div>':'<div class="col"><div class="n vnum gf">'+fmt(it.future)+'</div><div class="lb">还有天</div></div>'}
+function colsHtml(sep){var h='';items.forEach(function(it){})
+  return h;}
+
+/* ① 幻彩双栏 */
+function A(){return items.map(function(it){
+  var cols='';
+  if(hp(it)) cols+=pCol(it);
+  if(hp(it)&&hf(it)) cols+='<div class="sep"></div>';
+  if(hf(it)||today(it)) cols+=fCol(it);
+  return '<div class="holo"><div class="r"><div class="ico '+icoCls(it)+'">'+it.emoji+'</div><div class="meta"><div class="ttl">'+it.title+'</div><div class="st">'+it.st+'</div></div><div class="cols">'+cols+'</div></div></div>';
+}).join('')}
+
+/* ② 磨砂双栏 */
+function B(){return '<div class="frost"><div class="fglow"><i class="fg1"></i><i class="fg2"></i></div>'+items.map(function(it){
+  var ch='';
+  if(hp(it)) ch+='<div class="chip"><div class="n vnum gp">'+fmt(it.past)+'</div><div class="lb">已过天</div></div>';
+  if(hf(it)||today(it)) ch+='<div class="chip"><div class="n vnum '+(today(it)?'gt':'gf')+'">'+(today(it)?'今天':fmt(it.future))+'</div><div class="lb">'+(today(it)?'就是今天':'还有天')+'</div></div>';
+  return '<div class="fcard"><div class="top"><div class="ico '+icoCls(it)+'">'+it.emoji+'</div><div class="meta"><div class="ttl">'+it.title+'</div><div class="st">'+it.st+'</div></div></div><div class="chips2">'+ch+'</div></div>';
+}).join('')+'</div>'}
+
+/* ③ 色带双栏 */
+function C(){return items.map(function(it){
+  var cols='';
+  if(hp(it)) cols+=pCol(it);
+  if(hp(it)&&hf(it)) cols+='<div class="sep"></div>';
+  if(hf(it)||today(it)) cols+=fCol(it);
+  return '<div class="bandcard '+it.type+'"><div class="r"><div class="ico '+icoCls(it)+'">'+it.emoji+'</div><div class="meta"><div class="ttl">'+it.title+'</div><div class="st">'+it.st+'</div></div><div class="cols">'+cols+'</div></div></div>';
+}).join('')}
+
+/* ④ 极简双栏 */
+function D(){return items.map(function(it){
+  var cols='';
+  if(hp(it)) cols+='<div class="col"><div class="n gp">'+fmt(it.past)+'</div><div class="lb">已过</div></div>';
+  if(hf(it)||today(it)) cols+='<div class="col"><div class="n '+(today(it)?'gt':'gf')+'">'+(today(it)?'今天':fmt(it.future))+'</div><div class="lb">'+(today(it)?'今天':'还有')+'</div></div>';
+  return '<div class="Plain"><div class="r"><div class="ico '+icoCls(it)+'">'+it.emoji+'</div><div class="meta"><div class="ttl">'+it.title+'</div><div class="st">'+it.st+'</div></div><div class="cols">'+cols+'</div></div></div>';
+}).join('')}
+
+var schemes=[
+  {n:'① 幻彩双栏',d:'渐变数字 + 卡片顶部微光 + 圆形图标光晕，最精致',r:A},
+  {n:'② 磨砂双栏',d:'毛玻璃卡 + 背景光晕，两个数字各占一枚芯片',r:B},
+  {n:'③ 色带双栏',d:'左侧渐变色条表类型，双栏数字，最贴近你选的原版',r:C},
+  {n:'④ 极简双栏',d:'去掉卡片底，仅细线分隔 + 衬线大数字，克制优雅',r:D}
+];
+function shell(inner){return '<div class="phone"><div class="screen">'+
+ '<div class="status"><span>20:52</span><span class="ic">▮▮▮ ◔ ▰</span></div>'+
+ '<div class="appbar"><b>倒数日</b><div class="acts"><div class="ab">⋯</div><div class="ab add">＋</div></div></div>'+
+ '<div class="chips"><span class="on">全部</span><span>纪念日</span><span>生日</span><span>倒数</span><span>正数</span></div>'+
+ '<div class="list">'+inner+'</div>'+
+ '<div class="tabbar"><div class="tab"><i>⌂</i><span>首页</span></div><div class="tab on"><i>◷</i><span>倒数日</span></div><div class="tab"><i>✎</i><span>记录</span></div><div class="tab"><i>☺</i><span>我的</span></div></div>'+
+ '</div></div>'}
+var grid=document.getElementById('grid');
+schemes.forEach(function(s){
+  var el=document.createElement('div');el.className='unit';
+  el.innerHTML='<div class="ulabel"><span>'+s.n+'</span></div><div class="udesc">'+s.d+'</div>'+shell(s.r());
+  grid.appendChild(el);
+});
+document.getElementById('themeBtn').onclick=function(){
+  var c=document.documentElement.dataset.theme;
+  document.documentElement.dataset.theme=c==='dark'?'light':'dark';
+  this.textContent=c==='dark'?'切换到深色':'切换到浅色';
+};
+</script>
+</body>
+</html>

@@ -1,0 +1,64 @@
+sequenceDiagram
+    autonumber
+    actor U as 用户
+    participant VM as AppViewModel / RecurrenceEngine
+    participant L as CountdownListScreen / DetailScreen
+    participant H as heroViewOf (纯函数)
+    participant R as 列表行 dualDays
+    participant W as CountdownWidget (Glance)
+    participant N as Notifier
+
+    Note over U,N: 场景 A：不重复项过期 —— 保持现状「已结束」
+    U->>L: 打开列表 / 详情
+    L->>VM: anchorFor(item, today)
+    VM-->>L: Anchor(remainingDays=null, ended=false, isToday=false)
+    L->>H: heroViewOf(item, a, privacyOn, today)
+    H->>H: repeated=false → isEnded = (null && !false)=true
+    H-->>L: HeroView(tag="已结束", tone=ENDED)
+    L-->>U: 卡片显示「已结束」
+
+    Note over U,N: 场景 B：重复·未耗尽项次日 —— 本就正确，改动不影响
+    U->>L: 次日打开
+    L->>VM: anchorFor(item, today)
+    VM->>VM: anchor() 动态步进找 first.date>=today
+    VM-->>L: Anchor(remainingDays=N>0, nextDate=未来日, ended=false)
+    L->>H: heroViewOf(...)
+    H->>H: isToday=false → isEnded=false → 走通用分支
+    H-->>L: HeroView(days="N", leftValue=下次日期)
+    L-->>U: 卡片显示「还有 N 天」+ 下次日期
+
+    Note over U,N: 场景 C：重复项当天 —— isToday 分支前置，保持「就是今天」
+    U->>L: 发生当天打开
+    L->>VM: anchorFor(item, today)
+    VM-->>L: Anchor(remainingDays=0, isToday=true)
+    L->>H: heroViewOf(...)
+    H->>H: 命中 isToday 分支（在结束判断之前）
+    H-->>L: HeroView(tag="就是今天", tone=TODAY)
+    L-->>U: 卡片显示「就是今天」
+
+    Note over U,N: 场景 D：重复·耗尽项 —— 本次改动核心：不再显示「已结束」
+    U->>L: 打开终止耗尽的重复项
+    L->>VM: anchorFor(item, today)
+    VM-->>L: Anchor(remainingDays=null, nextDate=null, ended=true)
+    L->>H: heroViewOf(...)
+    H->>H: repeated=true → isEnded = (null && !true)=false → 走通用分支
+    H-->>L: HeroView(days="—", leftValue=目标日期, tone=COUNTDOWN)
+    L->>R: dualDays(item, a, vm)
+    R->>R: repeated=true && remain=null → 返回 (null, null)
+    R-->>L: 右侧栏收起，不显示「已结束」
+    L-->>U: 卡片「—」空态 + 列表行无「已结束」
+
+    Note over U,N: 旁路 1：桌面卡片共用纯函数，自动继承
+    U->>W: 桌面卡片刷新
+    W->>VM: RecurrenceEngine.anchorFor(item, today)
+    VM-->>W: Anchor
+    W->>H: heroViewOf(item, a, privacyOn, today) 同函数
+    H-->>W: HeroView（与场景 A~D 完全一致）
+    W-->>U: 桌面卡片口径与应用内一致
+
+    Note over U,N: 旁路 2：提醒口径一致性（无需改动）
+    U->>N: 冷启动检查提醒
+    N->>VM: anchorFor(item, today) / dueItems()
+    VM-->>N: Anchor
+    N->>N: 过滤 !valid || ended || remainingDays 越界
+    N-->>U: 未耗尽重复项「还有 N 天」⇔ 卡片「还有 N 天」；耗尽项不提醒 ⇔ 卡片空态

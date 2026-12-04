@@ -1,0 +1,780 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>4 套视觉风格对比 · 倒数日与亲密日记</title>
+<style>
+/* ============================================================
+   4 套视觉风格对比 · 单文件效果图
+   零外部依赖：内联 SVG 图标 + 系统字体栈 + CSS 变量主题
+   ============================================================ */
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{scroll-behavior:smooth}
+body{
+  margin:0;background:#F1F0EE;color:#2E2C2B;font-size:13px;line-height:1.5;
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","HarmonyOS Sans SC","Microsoft YaHei","Source Han Sans SC",sans-serif;
+}
+.icon{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:var(--sw,1.4);stroke-linecap:round;stroke-linejoin:round;flex:none}
+.icon-xs{width:11px;height:11px}.icon-sm{width:15px;height:15px}.icon-lg{width:24px;height:24px}
+.icon-fill{fill:currentColor;stroke:none}
+.muted{color:var(--muted)}
+.tiny{font-size:10px}
+
+/* ---------- 顶部说明区 ---------- */
+.stage{max-width:1760px;margin:0 auto;padding:30px 26px 8px}
+.stage-top{display:flex;flex-wrap:wrap;gap:20px 40px;align-items:flex-end;justify-content:space-between}
+.brand h1{margin:0;font-size:25px;font-weight:600;letter-spacing:.4px}
+.brand .sub{color:#7E7974;margin:8px 0 0;font-size:12.5px;max-width:620px;line-height:1.7}
+.badge{display:inline-block;padding:4px 10px;border:1px solid #D8D4CE;background:#FAF9F7;color:#6F6A65;font-size:10.5px;letter-spacing:.4px;margin-bottom:11px}
+.legend-note{font-size:11px;color:#7E7974;line-height:1.9;max-width:560px}
+.legend-note b{color:#4C4844;font-weight:600}
+.navchips{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px;padding-bottom:6px}
+.navchip{border:1px solid #D8D4CE;background:#FAF9F7;border-radius:6px;padding:7px 13px;font-size:11.5px;cursor:pointer;color:#4C4844;font-family:inherit;transition:.18s;letter-spacing:.2px}
+.navchip:hover{border-color:#9A9290;color:#2E2C2B}
+.navchip.active{background:#2E2C2B;border-color:#2E2C2B;color:#FFFFFF}
+
+/* ---------- 4 列对比画布 ---------- */
+.compare{max-width:1760px;margin:0 auto;padding:12px 26px 64px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;align-items:start}
+.style-col{min-width:0;background:var(--bg);border:1px solid var(--line);border-radius:var(--r-l);padding:16px 14px 20px;scroll-margin-top:14px;transition:box-shadow .25s;box-shadow:var(--shadow)}
+.style-col.flash{box-shadow:0 0 0 2px var(--accent),var(--shadow)}
+.style-head{border-bottom:var(--bw) solid var(--line);padding:0 2px 14px;margin-bottom:16px}
+.style-index{font-size:10px;letter-spacing:1.6px;color:var(--muted);text-transform:uppercase}
+.style-name{margin:4px 0 0;font-family:var(--font-title);font-size:17px;font-weight:var(--tw);letter-spacing:var(--ls);color:var(--text)}
+.style-desc{margin:6px 0 12px;font-size:10.5px;color:var(--muted);line-height:1.7;min-height:35px}
+.swatches{display:flex;gap:9px;flex-wrap:wrap}
+.sw{width:70px;font-size:8.5px;color:var(--muted);line-height:1.35}
+.sw i{display:block;height:17px;border:1px solid var(--line);border-radius:3px;margin-bottom:4px}
+.sw b{display:block;color:var(--muted);font-weight:400;letter-spacing:.1px}
+.screens{display:flex;flex-direction:column;gap:22px}
+.mock{min-width:0}
+.mock-head{display:flex;align-items:center;gap:7px;margin:0 2px 9px}
+.mock-num{font-size:9.5px;color:var(--accent);border:var(--bw) solid var(--accent-line);border-radius:3px;padding:1px 5px;letter-spacing:.5px}
+.mock-title{font-size:11.5px;color:var(--text);font-weight:var(--tw);letter-spacing:var(--ls);flex:1}
+.zoom-btn{border:var(--bw) solid var(--line);background:var(--card);color:var(--muted);border-radius:4px;padding:3px 7px;font-size:9.5px;cursor:pointer;font-family:inherit}
+.zoom-btn:hover{color:var(--accent);border-color:var(--accent-line)}
+
+/* ---------- 手机外框（4 套统一） ---------- */
+.phone{position:relative;width:100%;max-width:330px;margin:0 auto;height:596px;background:#191919;border-radius:22px;padding:9px;cursor:zoom-in;box-shadow:0 10px 24px rgba(30,28,26,.18)}
+.phone::after{content:'';position:absolute;inset:0;border-radius:22px;pointer-events:none;box-shadow:inset 0 0 0 1px rgba(255,255,255,.10);z-index:6}
+.notch{position:absolute;top:9px;left:50%;transform:translateX(-50%);width:74px;height:16px;background:#191919;border-radius:0 0 10px 10px;z-index:5}
+.screen{position:relative;height:100%;border-radius:14px;background:var(--bg);color:var(--text);overflow:hidden;display:flex;flex-direction:column;padding-top:23px;font-family:var(--font-body)}
+.statusbar{height:22px;padding:0 15px;display:flex;align-items:center;justify-content:space-between;font-size:10px;font-weight:var(--tw);color:var(--text);flex:0 0 auto;letter-spacing:var(--ls)}
+.sb-right{display:flex;gap:4px;align-items:center}
+.sc-body{flex:1;overflow-y:auto;overflow-x:hidden;scrollbar-width:none;padding:0 14px 16px}
+.sc-body::-webkit-scrollbar{display:none}
+.sc-head{padding:4px 15px 11px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex:0 0 auto}
+.sc-title{margin:0;font-family:var(--font-title);font-size:17px;font-weight:var(--tw);letter-spacing:var(--ls)}
+.sc-sub{margin:3px 0 0;font-size:10px;color:var(--muted)}
+.navbar{padding:3px 14px 10px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex:0 0 auto;border-bottom:var(--bw) solid var(--line)}
+.navbar b{font-family:var(--font-title);font-size:12.5px;font-weight:var(--tw);letter-spacing:var(--ls)}
+.nav-act{font-size:11px;color:var(--accent);border:0;background:none;cursor:pointer;font-family:inherit;padding:2px 0}
+.nav-act.muted{color:var(--muted)}
+.icon-btn{width:28px;height:28px;border-radius:var(--r-s);border:var(--bw) solid var(--line);background:var(--card);display:grid;place-items:center;cursor:pointer;color:var(--text);flex:none}
+.sec-title{display:flex;align-items:baseline;justify-content:space-between;gap:6px;margin:15px 2px 8px}
+.sec-title b{font-size:11.5px;font-weight:var(--tw);letter-spacing:var(--ls)}
+.sec-title span{font-size:9.5px;color:var(--muted)}
+
+/* ---------- 通用组件 ---------- */
+.card{background:var(--card);border:var(--bw) solid var(--line);border-radius:var(--r-m);padding:13px;box-shadow:var(--shadow)}
+.field{margin-bottom:14px}
+.label{font-size:10.5px;font-weight:var(--tw);margin:0 0 7px 1px;display:flex;align-items:center;gap:5px;color:var(--text);letter-spacing:var(--ls)}
+.label .icon{color:var(--accent)}
+.label-note{font-size:9px;color:var(--muted);font-weight:400;margin-left:auto;letter-spacing:0}
+.field-help{font-size:9px;color:var(--muted);margin:6px 1px 0;letter-spacing:0}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:var(--bw) solid var(--line);background:var(--card);border-radius:999px;padding:5px 10px;font-size:10.5px;color:var(--muted);cursor:pointer;font-family:inherit;white-space:nowrap;transition:.15s;letter-spacing:var(--ls)}
+.chip:hover{border-color:var(--accent-line);color:var(--text)}
+.chip.active{background:var(--chip-on-bg);color:var(--chip-on-text);border-color:var(--chip-on-border);font-weight:var(--tw)}
+.date-card{display:flex;align-items:center;gap:9px;margin-bottom:15px;padding:10px 12px}
+.date-ico{width:29px;height:29px;border-radius:var(--r-s);background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;flex:none}
+.date-txt{flex:1;min-width:0}
+.date-txt span{display:block}
+.date-txt b{display:block;font-size:11.5px;font-weight:var(--tw);margin-top:1px;letter-spacing:var(--ls)}
+.textarea{width:100%;border:var(--bw) solid var(--line);background:var(--card);border-radius:var(--r-s);padding:9px 10px;font-size:10.5px;color:var(--text);font-family:inherit;outline:none;height:62px;resize:none;line-height:1.7}
+.textarea:focus{border-color:var(--accent-line)}
+.save-btn{width:100%;border:0;border-radius:var(--r-s);padding:11px;background:var(--accent);color:var(--on-accent);font-size:11.5px;font-weight:var(--tw);cursor:pointer;letter-spacing:1px;font-family:inherit;transition:.2s}
+.save-btn:hover{opacity:.9}
+.save-btn.saved{background:var(--pos);color:#FFFFFF;letter-spacing:.3px}
+.privacy-note{display:flex;align-items:center;gap:6px;font-size:9px;color:var(--muted);background:var(--surface);border-radius:var(--r-s);padding:8px 10px;margin-top:11px}
+
+/* 心情控件：极简 / 深墨 = 线性图标 + 小字；莫兰迪 / 清新 = 文字 chips + 线性符号 */
+.moods-icon{display:none;grid-template-columns:repeat(5,1fr);gap:4px}
+.moods-text{display:grid;grid-template-columns:repeat(5,1fr);gap:5px}
+.theme-minimal .moods-icon,.theme-ink .moods-icon{display:grid}
+.theme-minimal .moods-text,.theme-ink .moods-text{display:none}
+.mood{border:var(--bw) solid var(--line);background:var(--card);border-radius:var(--r-s);padding:8px 2px 6px;text-align:center;cursor:pointer;font-family:inherit;display:flex;flex-direction:column;align-items:center;gap:4px;transition:.15s}
+.mood .icon-mood{width:19px;height:19px;color:var(--muted)}
+.mood-label{font-size:8.5px;color:var(--muted);white-space:nowrap}
+.mood.active{border-color:var(--accent-line);background:var(--accent-soft)}
+.mood.active .icon-mood{color:var(--accent)}
+.mood.active .mood-label{color:var(--accent);font-weight:var(--tw)}
+.mood-t{border:var(--bw) solid var(--line);background:var(--card);border-radius:999px;padding:6px 2px;font-size:9.5px;color:var(--muted);cursor:pointer;font-family:inherit;display:flex;flex-direction:column;align-items:center;gap:3px;white-space:nowrap;transition:.15s}
+.mood-sym{width:11px;height:11px;opacity:0;transition:.15s;color:var(--accent)}
+.mood-t.active{border-color:var(--chip-on-border);background:var(--chip-on-bg);color:var(--chip-on-text)}
+.mood-t.active .mood-sym{opacity:1}
+.mood-sym-heart{display:none}
+.theme-morandi .mood-sym-leaf{display:none}
+.theme-morandi .mood-sym-heart{display:block}
+.theme-fresh .mood-sym-heart{display:none}
+
+/* ---------- P1 倒数日首页 ---------- */
+.hero{background:var(--hero-bg);color:var(--hero-text);border:var(--hero-border);border-radius:var(--r-l);padding:15px 16px;box-shadow:var(--shadow)}
+.hero-kicker{display:inline-flex;align-items:center;gap:5px;font-size:9.5px;color:var(--accent);letter-spacing:.5px}
+.hero-rule{height:1px;background:var(--hero-rule);margin:11px 0 10px}
+.hero-row{display:flex;align-items:baseline;gap:5px}
+.hero-row .pfx{font-size:10.5px;padding-bottom:5px;opacity:.85}
+.big-num{font-family:var(--font-title);font-size:46px;line-height:1;font-weight:var(--hero-num-weight);letter-spacing:-1.5px}
+.hero-row .sfx{font-size:11px;padding-bottom:6px}
+.hero-foot{font-size:9.5px;opacity:.78;margin-top:7px}
+.filter-tabs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:2px 0 4px}
+.filter-tabs::-webkit-scrollbar{display:none}
+.f-tab{flex:none;border:var(--bw) solid var(--line);background:var(--card);color:var(--muted);border-radius:999px;padding:5px 11px;font-size:10px;cursor:pointer;font-family:inherit;white-space:nowrap}
+.f-tab.active{background:var(--chip-on-bg);color:var(--chip-on-text);border-color:var(--chip-on-border)}
+.cd-list{display:flex;flex-direction:column;gap:8px}
+.cd-item{display:flex;align-items:center;gap:9px;background:var(--card);border:var(--bw) solid var(--line);border-radius:var(--r-m);padding:10px 11px;box-shadow:var(--shadow);cursor:pointer}
+.cd-item.pin{border-color:var(--accent-line)}
+.cd-ico{width:31px;height:31px;border-radius:var(--r-s);background:var(--surface);color:var(--accent);display:grid;place-items:center;flex:none}
+.cd-main{flex:1;min-width:0}
+.cd-name{display:block;font-size:11.5px;font-weight:var(--tw);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:var(--ls)}
+.cd-date{display:block;font-size:9px;color:var(--muted);margin-top:2px}
+.cd-num{text-align:right;flex:none}
+.cd-num b{font-family:var(--font-title);font-size:19px;line-height:1;color:var(--accent);font-weight:var(--tw)}
+.cd-num.past b{color:var(--pos)}
+.cd-num span{display:block;font-size:8.5px;color:var(--muted);margin-top:3px}
+.summary{display:flex;align-items:center;gap:9px;margin-top:12px;padding:10px 12px}
+.summary .txt{flex:1}
+.summary b{font-size:11px;font-weight:var(--tw)}
+.fab{position:absolute;right:20px;bottom:74px;width:40px;height:40px;border-radius:var(--r-m);border:0;background:var(--accent);color:var(--on-accent);display:grid;place-items:center;box-shadow:var(--shadow);cursor:pointer;z-index:5}
+.tabbar{flex:0 0 auto;height:55px;background:var(--tabbar-bg);border-top:var(--bw) solid var(--line);display:grid;grid-template-columns:repeat(4,1fr);align-items:center;padding-bottom:3px}
+.tab{border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:9px;color:var(--muted);cursor:pointer;font-family:inherit}
+.tab .icon{width:18px;height:18px}
+.tab.active{color:var(--accent);font-weight:var(--tw)}
+
+/* ---------- P5 统计页 ---------- */
+.month-nav{display:flex;align-items:center;justify-content:space-between;margin:4px 1px 11px}
+.month-nav b{font-family:var(--font-title);font-size:11.5px;font-weight:var(--tw);letter-spacing:var(--ls)}
+.big-stat{background:var(--stat-bg);color:var(--stat-text);border:var(--stat-border);border-radius:var(--r-l);padding:15px 16px;box-shadow:var(--shadow)}
+.stat-kicker{opacity:.75}
+.stat-line{display:flex;align-items:baseline;gap:6px;margin:6px 0 7px}
+.stat-num{font-family:var(--font-title);font-size:42px;line-height:1;font-weight:var(--hero-num-weight);letter-spacing:-1px}
+.stat-unit{font-size:11px}
+.delta{font-size:9px;color:var(--accent);border:var(--bw) solid var(--accent-line);border-radius:999px;padding:2px 7px;margin-left:auto;align-self:center}
+.stat-sub{opacity:.72}
+.chart{display:flex;align-items:flex-end;gap:7px;height:88px;padding:0 2px;border-bottom:var(--bw) solid var(--line)}
+.bar-wrap{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:5px}
+.bar{width:100%;max-width:17px;border-radius:3px 3px 0 0;background:var(--c1);opacity:.55;min-height:5px}
+.bar-wrap:last-child .bar{opacity:1}
+.bar-wrap span{font-size:8.5px;color:var(--muted)}
+.dist-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:15px 2px 8px}
+.dist-head b{font-size:11.5px;font-weight:var(--tw);letter-spacing:var(--ls)}
+.dtabs{display:flex;border:var(--bw) solid var(--line);border-radius:var(--r-s);overflow:hidden;background:var(--card)}
+.dtab{border:0;background:none;color:var(--muted);font-family:inherit;font-size:9.5px;padding:5px 9px;cursor:pointer}
+.dtab.active{background:var(--accent-soft);color:var(--accent);font-weight:var(--tw)}
+.donut-wrap{display:flex;align-items:center;gap:14px}
+.donut{width:78px;height:78px;border-radius:50%;position:relative;flex:none;transition:background .3s}
+.donut::after{content:'';position:absolute;inset:20%;background:var(--card);border-radius:50%}
+.donut-c{position:absolute;inset:0;display:grid;place-items:center;font-size:9.5px;color:var(--text);z-index:2;font-weight:var(--tw)}
+.legend{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px;font-size:9.5px}
+.legend-title{color:var(--muted);font-size:9px;margin-bottom:1px}
+.legend-row{display:flex;align-items:center;gap:6px;color:var(--muted)}
+.legend-row i{width:7px;height:7px;border-radius:2px;flex:none}
+.legend-row i.c1{background:var(--c1)}.legend-row i.c2{background:var(--c2)}.legend-row i.c3{background:var(--c3)}
+.legend-row b{margin-left:auto;color:var(--text);font-weight:var(--tw)}
+.insight{display:flex;align-items:center;gap:9px;margin-top:12px;padding:10px 12px}
+.insight .icon{color:var(--accent)}
+.insight b{font-size:10.5px;font-weight:var(--tw)}
+
+/* ================= 主题 1 · 极简高级 ================= */
+.theme-minimal{
+  --accent:#B98A93;--accent-soft:#F6F1F1;--accent-line:#D9C4C8;--on-accent:#FFFFFF;
+  --aux1:#4A4A4A;--aux2:#E8E2DC;
+  --bg:#FAF9F7;--card:#FFFFFF;--surface:#F5F3F0;
+  --text:#2E2C2B;--muted:#8C8782;--line:#ECE8E3;
+  --r-s:8px;--r-m:10px;--r-l:12px;--bw:1px;--sw:1.4;
+  --shadow:0 2px 10px rgba(40,38,36,.05);
+  --font-title:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+  --font-body:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+  --tw:500;--ls:.3px;--hero-num-weight:500;
+  --hero-bg:#FFFFFF;--hero-text:#2E2C2B;--hero-border:1px solid #ECE8E3;--hero-rule:#ECE8E3;
+  --stat-bg:#FFFFFF;--stat-text:#2E2C2B;--stat-border:1px solid #ECE8E3;
+  --c1:#B98A93;--c2:#C9BEB3;--c3:#A9A8A2;--pos:#7E9A88;
+  --chip-on-bg:#B98A93;--chip-on-text:#FFFFFF;--chip-on-border:#B98A93;
+  --tabbar-bg:rgba(255,255,255,.98);
+}
+/* ================= 主题 2 · 莫兰迪温柔 ================= */
+.theme-morandi{
+  --accent:#B08A8E;--accent-soft:#F2E9E7;--accent-line:#CFAFAF;--on-accent:#FFFFFF;
+  --aux1:#9FAEB4;--aux2:#D9C7B8;
+  --bg:#F4F0EC;--card:#FBF8F5;--surface:#EDE6E0;
+  --text:#4A4340;--muted:#8A807A;--line:#E4DCD5;
+  --r-s:12px;--r-m:14px;--r-l:16px;--bw:1px;--sw:1.5;
+  --shadow:0 6px 20px rgba(120,105,100,.08);
+  --font-title:"Songti SC","STSong","Noto Serif CJK SC","Source Han Serif SC",Georgia,serif;
+  --font-body:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+  --tw:500;--ls:.6px;--hero-num-weight:500;
+  --hero-bg:linear-gradient(118deg,#B08A8E 0%,#C09C99 52%,#D9C7B8 100%);
+  --hero-text:#FFFFFF;--hero-border:1px solid rgba(176,138,142,.25);--hero-rule:rgba(255,255,255,.35);
+  --stat-bg:linear-gradient(120deg,#EDE5E1 0%,#F7F1EC 100%);--stat-text:#4A4340;--stat-border:1px solid #E4DCD5;
+  --c1:#B08A8E;--c2:#9FAEB4;--c3:#D9C7B8;--pos:#7E9A88;
+  --chip-on-bg:#F2E8E6;--chip-on-text:#8E6B70;--chip-on-border:#C9A6A8;
+  --tabbar-bg:rgba(251,248,245,.98);
+}
+/* ================= 主题 3 · 深墨质感 ================= */
+.theme-ink{
+  --accent:#C9A189;--accent-soft:#37302E;--accent-line:#6F5850;--on-accent:#1E1D1F;
+  --aux1:#9C7B7B;--aux2:#7E9A88;
+  --bg:#1E1D1F;--card:#2B292B;--surface:#252325;
+  --text:#F0EBE6;--muted:#A8A09A;--line:#3A3739;
+  --r-s:12px;--r-m:14px;--r-l:16px;--bw:1px;--sw:1.5;
+  --shadow:0 8px 24px rgba(0,0,0,.35);
+  --font-title:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+  --font-body:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+  --tw:600;--ls:.3px;--hero-num-weight:600;
+  --hero-bg:linear-gradient(125deg,#2B292B 0%,#332E2D 100%);
+  --hero-text:#F0EBE6;--hero-border:1px solid #403A38;--hero-rule:#463E3A;
+  --stat-bg:#2B292B;--stat-text:#F0EBE6;--stat-border:1px solid #403A38;
+  --c1:#C9A189;--c2:#9C7B7B;--c3:#7E9A88;--pos:#7E9A88;
+  --chip-on-bg:#3A3230;--chip-on-text:#E8C7B2;--chip-on-border:#C9A189;
+  --tabbar-bg:rgba(37,35,37,.98);
+}
+.theme-ink .mood.active .icon-mood,.theme-ink .mood-t.active .mood-sym{color:#E8C7B2}
+/* ================= 主题 4 · 清新中性 ================= */
+.theme-fresh{
+  --accent:#8FA898;--accent-soft:#EDF2EC;--accent-line:#BDCFC0;--on-accent:#FFFFFF;
+  --aux1:#C9B49C;--aux2:#BE927E;
+  --bg:#F7F5F0;--card:#FFFFFF;--surface:#F0EFE8;
+  --text:#3C4039;--muted:#8C8E84;--line:#E4E6DE;
+  --r-s:10px;--r-m:12px;--r-l:14px;--bw:1px;--sw:1.5;
+  --shadow:0 4px 16px rgba(90,100,85,.07);
+  --font-title:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+  --font-body:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+  --tw:400;--ls:.4px;--hero-num-weight:500;
+  --hero-bg:linear-gradient(120deg,#8FA898 0%,#A3B8A3 100%);
+  --hero-text:#FFFFFF;--hero-border:1px solid rgba(143,168,152,.3);--hero-rule:rgba(255,255,255,.4);
+  --stat-bg:linear-gradient(120deg,#F0F4EE 0%,#F7F5F0 100%);--stat-text:#3C4039;--stat-border:1px solid #E4E6DE;
+  --c1:#8FA898;--c2:#C9B49C;--c3:#BE927E;--pos:#8FA898;
+  --chip-on-bg:#E8EFE8;--chip-on-text:#5C7A66;--chip-on-border:#8FA898;
+  --tabbar-bg:rgba(255,255,255,.98);
+}
+.theme-fresh .sc-body{line-height:1.75}
+
+/* ---------- 放大预览 ---------- */
+.lightbox{position:fixed;inset:0;background:rgba(28,27,26,.78);display:none;align-items:center;justify-content:center;z-index:99;padding:18px}
+.lightbox.open{display:flex}
+.lb-box{display:flex;flex-direction:column;align-items:center;gap:12px;max-height:100%}
+.lb-head{color:#F3F0ED;display:flex;align-items:center;gap:12px;font-size:13px;font-weight:500;letter-spacing:.4px}
+.lb-close{border:0;background:rgba(255,255,255,.14);color:#FFFFFF;width:30px;height:30px;border-radius:6px;cursor:pointer;display:grid;place-items:center}
+.lb-phone{width:360px;max-width:92vw;height:min(780px,78vh);background:#191919;border-radius:28px;padding:10px;box-shadow:0 30px 70px rgba(0,0,0,.45)}
+.lb-phone .notch{top:10px;width:80px;height:17px}
+.lb-phone .screen{border-radius:19px;padding-top:26px}
+.lb-tip{color:rgba(255,255,255,.62);font-size:10.5px}
+.footer{max-width:1760px;margin:0 auto;padding:0 26px 34px;font-size:10.5px;color:#8A857F;text-align:center;line-height:1.8}
+
+@media(max-width:1380px){
+  .compare{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .phone{max-width:344px}
+}
+@media(max-width:700px){
+  .stage{padding:22px 15px 6px}
+  .compare{padding:10px 15px 44px;grid-template-columns:1fr}
+  .phone{max-width:346px}
+  .brand h1{font-size:21px}
+  .footer{padding:0 15px 26px}
+}
+</style>
+</head>
+<body>
+
+<!-- 内联 SVG 图标库：无外部字体、无外部图标、无网络请求 -->
+<svg width="0" height="0" style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true"><defs>
+  <symbol id="i-heart" viewBox="0 0 24 24"><path d="M20.8 5.4a5.2 5.2 0 0 0-7.4 0L12 6.8l-1.4-1.4a5.2 5.2 0 0 0-7.4 7.4L12 21.6l8.8-8.8a5.2 5.2 0 0 0 0-7.4z"/></symbol>
+  <symbol id="i-heart-mini" viewBox="0 0 24 24"><path d="M12 20s-7-4.5-7-9.4A4.4 4.4 0 0 1 12 7.2a4.4 4.4 0 0 1 7 3.4C19 15.5 12 20 12 20z"/></symbol>
+  <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.4 8.2-8 9.5C7.4 20.2 4 17 4 12V6l8-3z"/></symbol>
+  <symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 20h16"/><path d="M6 20v-7M11 20V8M16 20v-5M21 20V5"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M5 20a7 7 0 0 1 14 0"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-chevron-right" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol>
+  <symbol id="i-chevron-left" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12l4.5 4.5L19 7"/></symbol>
+  <symbol id="i-sparkle" viewBox="0 0 24 24"><path d="M12 3l1.7 5.3L19 10l-5.3 1.7L12 17l-1.7-5.3L5 10l5.3-1.7L12 3z"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></symbol>
+  <symbol id="i-bell" viewBox="0 0 24 24"><path d="M18 9a6 6 0 0 0-12 0c0 5-2 6-2 6h16s-2-1-2-6z"/><path d="M10 19a2 2 0 0 0 4 0"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+  <symbol id="i-smile" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 14c1 1.3 2.4 2 4 2s3-.7 4-2"/><path d="M9 9h.01M15 9h.01"/></symbol>
+  <symbol id="i-wave" viewBox="0 0 24 24"><path d="M3 11c2.2 0 2.2-3 4.5-3s2.3 3 4.5 3 2.2-3 4.5-3 2.3 3 4.5 3"/><path d="M3 17c2.2 0 2.2-3 4.5-3s2.3 3 4.5 3 2.2-3 4.5-3 2.3 3 4.5 3"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5z"/></symbol>
+  <symbol id="i-leaf" viewBox="0 0 24 24"><path d="M20 4C9 4 4 9 4 15a5 5 0 0 0 5 5c6 0 11-5 11-16z"/><path d="M4 20c3-5 7-8 12-10"/></symbol>
+  <symbol id="i-zoom" viewBox="0 0 24 24"><path d="M8 3H3v5M16 3h5v5M16 21h5v-5M8 21H3v-5"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+  <symbol id="i-signal" viewBox="0 0 24 24"><path d="M3 20h2v-4H3zM8 20h2V12H8zM13 20h2V8h-2zM18 20h2V4h-2z"/></symbol>
+  <symbol id="i-wifi" viewBox="0 0 24 24"><path d="M2 8a16 16 0 0 1 20 0M5.5 12a11 11 0 0 1 13 0M9 15.5a6 6 0 0 1 6 0"/><circle cx="12" cy="19" r="1"/></symbol>
+  <symbol id="i-battery" viewBox="0 0 24 24"><rect x="2" y="7" width="17" height="10" rx="2"/><path d="M21 10v4"/><rect x="4" y="9" width="11" height="6" rx="1"/></symbol>
+</defs></svg>
+
+<!-- ============ 顶部说明区 ============ -->
+<header class="stage">
+  <div class="stage-top">
+    <div class="brand">
+      <span class="badge">设计效果图 · 仅供风格拍板 · 非真实业务逻辑</span>
+      <h1>4 套视觉风格对比</h1>
+      <p class="sub">同一组代表性页面 × 4 套成熟风格，横向比较配色、圆角、字重与控件气质。每套 3 屏：新建记录 / 统计 / 倒数日首页。重点看「亲密方式」chips 与去 emoji 后的心情控件。</p>
+    </div>
+    <div class="legend-note">
+      <b>操作提示</b><br>
+      点击上方导航可定位到对应风格；点击任意手机可放大查看；按 Esc 或点击空白处关闭。<br>
+      新建记录页的 chips / 心情可点选，统计页可切换「心情分布 / 方式分布」。<br>
+      4 套均已落实去卡通化：降饱和、圆角收敛、线性图标、中性阴影、无 emoji 表情脸。
+    </div>
+  </div>
+  <nav class="navchips" aria-label="风格导航">
+    <button class="navchip active" data-goto="style-minimal">01 极简高级</button>
+    <button class="navchip" data-goto="style-morandi">02 莫兰迪温柔</button>
+    <button class="navchip" data-goto="style-ink">03 深墨质感</button>
+    <button class="navchip" data-goto="style-fresh">04 清新中性</button>
+  </nav>
+</header>
+
+<!-- ============ 4 列风格分组 ============ -->
+<main class="compare">
+
+  <!-- ---------- 风格一 ---------- -->
+  <section class="style-col theme-minimal" id="style-minimal">
+    <div class="style-head">
+      <div class="style-index">STYLE 01</div>
+      <h2 class="style-name">极简高级</h2>
+      <p class="style-desc">克制、留白、秩序、安静。接近系统原生高级 App 质感，细边框替代重阴影。</p>
+      <div class="swatches">
+        <div class="sw"><i style="background:#B98A93"></i><b>主色 #B98A93</b></div>
+        <div class="sw"><i style="background:#FAF9F7"></i><b>背景 #FAF9F7</b></div>
+        <div class="sw"><i style="background:#2E2C2B"></i><b>文字 #2E2C2B</b></div>
+      </div>
+    </div>
+    <div class="screens">
+      <article class="mock"><div class="mock-head"><span class="mock-num">P4</span><span class="mock-title">新建记录</span><button class="zoom-btn">放大</button></div><div class="phone" data-screen="p4"><div class="notch"></div><div class="screen"></div></div></article>
+      <article class="mock"><div class="mock-head"><span class="mock-num">P5</span><span class="mock-title">统计</span><button class="zoom-btn">放大</button></div><div class="phone" data-screen="p5"><div class="notch"></div><div class="screen"></div></div></article>
+      <article class="mock"><div class="mock-head"><span class="mock-num">P1</span><span class="mock-title">倒数日首页</span><button class="zoom-btn">放大</button></div><div class="phone" data-screen="p1"><div class="notch"></div><div class="screen"></div></div></article>
+    </div>
+  </section>
+
+  <!-- ---------- 风格二 ---------- -->
+  <section class="style-col theme-morandi" id="style-morandi">
+    <div class="style-head">
+      <div class="style-index">STYLE 02</div>
+      <h2 class="style-name">莫兰迪温柔</h2>
+      <p class="style-desc">温柔、雅致、低饱和、从容。灰粉与燕麦米微渐变，标题用衬线体提升格调。</p>
+      <div class="swatches">
+        <div class="sw"><i style="background:#B08A8E"></i><b>主色 #B08A8E</b></div>
+        <div class="sw"><i style="background:#F4F0EC"></i><b>背景 #F4F0EC</b></div>
+        <div class="sw"><i style="background:#4A4340"></i><b>文字 #4A4340</b></div>
+      </div>
+    </div>
+    <div class="screens">
+      <article class="mock"><div class="mock-head"><span class="mock-num">P4</span><span class="mock-title">新建记录</span><button class="zoom-btn">放大</button></div><div class="phone" data-screen="p4"><div class="notch"></div><div class="screen"></div></div></article>
+      <article class="mock"><div class="mock-head"><span class="mock-num">P5</span><span class="mock-title">统计</span><button class="zoom-btn">放大</button></div><div class="phone" data-screen="p5"><div class="notch"></div><div class="screen"></div></div></article>
+      <article class="mock"><div class="mock-head"><span class="mock-num">P1</span><span class="mock-title">倒数日首页</span><button class="zoom-btn">放大</button></div><div class="phone" data-screen="p1"><div class="notch"></div><div class="screen"></div></div></article>
+    </div>
+  </section>
+
+  <!-- ---------- 风格三 ---------- -->
+  <section class="style-col theme-ink" id="style-ink">
+    <div class="style-head">
+      <div class="style-index">STYLE 03</div>
+      <h2 class="style-name">深墨质感</h2>
+      <p class="style-desc">沉稳、私密、夜读、内敛。深墨背景配玫瑰金点睛，靠明度差建立层次。</p>
+      <div class="swatches">
+        <div class="sw"><i style="background:#C9A189"></i><b>主色 #C9A189</b></div>
+        <div class="sw"><i style="background:#1E1D1F"></i><b>背景 #1E1D1F</b></div>
+        <div class="sw"><i style="background:#F0EBE6"></i><b>文字 #F0EBE6</b></div>
+      </div>
+    </div>
+    <div class="screens">
+      <article class="mock"><div class="mock-head"><span class="mock-num">P4</span><span class="mock-title">新建记录</span><button class="zoom-btn">放大</button></div><div class="phone" data-screen="p4"><div class="notch"></div><div class="screen"></div></div></article>
+      <article class="mock"><div class="mock-head"><span class="mock-num">P5</span><span class="mock-title">统计</span><button class="zoom-btn">放大</button></div><div class="phone" data-screen="p5"><div class="notch"></div><div class="screen"></div></div></article>
+      <article class="mock"><div class="mock-head"><span class="mock-num">P1</span><span class="mock-title">倒数日首页</span><button class="zoom-btn">放大</button></div><div class="phone" data-screen="p1"><div class="notch"></div><div class="screen"></div></div></article>
+    </div>
+  </section>
+
+  <!-- ---------- 风格四 ---------- -->
+  <section class="style-col theme-fresh" id="style-fresh">
+    <div class="style-head">
+      <div class="style-index">STYLE 04</div>
+      <h2 class="style-name">清新中性</h2>
+      <p class="style-desc">自然、通透、平和、呼吸感。鼠尾草绿与大地色，弱化粉感、可伴侣共用。</p>
+      <div class="swatches">
+        <div class="sw"><i style="background:#8FA898"></i><b>主色 #8FA898</b></div>
+        <div class="sw"><i style="background:#F7F5F0"></i><b>背景 #F7F5F0</b></div>
+        <div class="sw"><i style="background:#3C4039"></i><b>文字 #3C4039</b></div>
+      </div>
+    </div>
+    <div class="screens">
+      <article class="mock"><div class="mock-head"><span class="mock-num">P4</span><span class="mock-title">新建记录</span><button class="zoom-btn">放大</button></div><div class="phone" data-screen="p4"><div class="notch"></div><div class="screen"></div></div></article>
+      <article class="mock"><div class="mock-head"><span class="mock-num">P5</span><span class="mock-title">统计</span><button class="zoom-btn">放大</button></div><div class="phone" data-screen="p5"><div class="notch"></div><div class="screen"></div></div></article>
+      <article class="mock"><div class="mock-head"><span class="mock-num">P1</span><span class="mock-title">倒数日首页</span><button class="zoom-btn">放大</button></div><div class="phone" data-screen="p1"><div class="notch"></div><div class="screen"></div></div></article>
+    </div>
+  </section>
+
+</main>
+
+<div class="footer">单文件 HTML 效果图 · 全部图标为内联 SVG · 系统字体栈 · 无外部网络依赖 · 可直接在浏览器打开</div>
+
+<!-- ============ 放大预览弹层 ============ -->
+<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="页面放大预览">
+  <div class="lb-box">
+    <div class="lb-head"><span id="lightboxTitle">页面预览</span><button class="lb-close" id="lbClose" aria-label="关闭"><svg class="icon icon-sm"><use href="#i-close"/></svg></button></div>
+    <div class="lb-phone" id="lightboxPhone"><div class="notch"></div><div class="screen" id="lightboxScreen"></div></div>
+    <div class="lb-tip">按 Esc 或点击空白处关闭</div>
+  </div>
+</div>
+
+<script>
+(function(){
+  'use strict';
+
+  var $ = function(sel, root){ return (root || document).querySelector(sel); };
+  var $$ = function(sel, root){ return Array.prototype.slice.call((root || document).querySelectorAll(sel)); };
+
+  /* ---------- 图标与基础片段 ---------- */
+  function ic(id, cls){ return '<svg class="icon ' + (cls || '') + '"><use href="#i-' + id + '"/></svg>'; }
+
+  function statusbar(){
+    return '<div class="statusbar"><span>9:41</span><span class="sb-right">' +
+      ic('signal','icon-xs icon-fill') + ic('wifi','icon-xs') + ic('battery','icon-xs') +
+      '</span></div>';
+  }
+
+  function tabbar(active){
+    var tabs = [
+      ['home','calendar','倒数日'],
+      ['diary','heart','日记'],
+      ['stat','chart','统计'],
+      ['mine','user','我的']
+    ];
+    var html = '<nav class="tabbar" data-tabbar>';
+    tabs.forEach(function(t){
+      html += '<button class="tab' + (t[0] === active ? ' active' : '') + '" data-tab="' + t[0] + '">' +
+        ic(t[1]) + '<span>' + t[2] + '</span></button>';
+    });
+    return html + '</nav>';
+  }
+
+  function chip(text, active){
+    return '<button class="chip' + (active ? ' active' : '') + '" data-val="' + text + '">' + text + '</button>';
+  }
+
+  function moodControl(){
+    var items = [['开心','smile'],['放松','wave'],['甜蜜','heart'],['慵懒','moon'],['其他','sparkle']];
+    var iconHtml = '<div class="moods moods-icon" data-single>';
+    var textHtml = '<div class="moods moods-text" data-single>';
+    items.forEach(function(item, i){
+      var on = i === 2;
+      iconHtml += '<button class="mood' + (on ? ' active' : '') + '" data-val="' + item[0] + '">' +
+        ic(item[1],'icon-mood') + '<span class="mood-label">' + item[0] + '</span></button>';
+      textHtml += '<button class="mood-t' + (on ? ' active' : '') + '" data-val="' + item[0] + '">' +
+        '<svg class="icon mood-sym mood-sym-heart"><use href="#i-heart-mini"/></svg>' +
+        '<svg class="icon mood-sym mood-sym-leaf"><use href="#i-leaf"/></svg>' + item[0] + '</button>';
+    });
+    return iconHtml + '</div>' + textHtml + '</div>';
+  }
+
+  /* ---------- P4 新建记录页（对比重点） ---------- */
+  function p4(){
+    return statusbar() +
+      '<div class="navbar"><button class="nav-act muted">取消</button><b>记录一次</b><button class="nav-act">保存</button></div>' +
+      '<div class="sc-body">' +
+        '<div class="card date-card">' +
+          '<span class="date-ico">' + ic('calendar','icon-sm') + '</span>' +
+          '<span class="date-txt"><span class="tiny muted">日期</span><b>2026年11月19日 · 星期四</b></span>' +
+          ic('chevron-right','icon-sm muted') +
+        '</div>' +
+
+        '<div class="field"><p class="label">' + ic('clock','icon-xs') + '亲密时长</p>' +
+          '<div class="chips" data-single>' +
+            chip('15 分钟') + chip('30 分钟',true) + chip('45 分钟') + chip('60 分钟') + chip('自定义') +
+          '</div></div>' +
+
+        '<div class="field"><p class="label">' + ic('shield','icon-xs') + '亲密方式<span class="label-note">选填</span></p>' +
+          '<div class="chips" data-single>' +
+            chip('体内') + chip('体外') + chip('避孕套') + chip('其他') +
+          '</div>' +
+          '<p class="field-help">仅你可见，可按意愿选择是否填写</p>' +
+        '</div>' +
+
+        '<div class="field"><p class="label">' + ic('heart','icon-xs') + '此刻心情</p>' + moodControl() + '</div>' +
+
+        '<div class="field"><p class="label">添加标签</p>' +
+          '<div class="chips" data-multi>' +
+            chip('居家',true) + chip('旅行') + chip('纪念日') + chip('浪漫',true) + chip('周末') + chip('自定义') +
+          '</div></div>' +
+
+        '<div class="field"><p class="label">想说的话</p>' +
+          '<textarea class="textarea" data-nozoom>今天是个温柔的日子，窗外下着小雨，我们窝在家里聊了很久。</textarea></div>' +
+
+        '<button class="save-btn">保存这次记录</button>' +
+        '<div class="privacy-note">' + ic('lock','icon-xs') + '内容仅你可见，并已加密保护</div>' +
+      '</div>';
+  }
+
+  /* ---------- P5 统计页 ---------- */
+  function p5(){
+    var heights = [50,66,58,82,58,74];
+    var labels = ['6月','7月','8月','9月','10月','11月'];
+    var bars = '';
+    heights.forEach(function(h, i){
+      bars += '<div class="bar-wrap"><div class="bar" style="height:' + h + 'px"></div><span>' + labels[i] + '</span></div>';
+    });
+
+    return statusbar() +
+      '<div class="sc-head"><div><h2 class="sc-title">统计</h2><p class="sc-sub">温柔地看见你们的日常规律</p></div>' +
+        '<button class="icon-btn">' + ic('info','icon-sm') + '</button></div>' +
+      '<div class="sc-body">' +
+        '<div class="month-nav"><button class="icon-btn" style="width:25px;height:25px">' + ic('chevron-left','icon-xs') + '</button>' +
+          '<b>2026年11月</b><button class="icon-btn" style="width:25px;height:25px">' + ic('chevron-right','icon-xs') + '</button></div>' +
+
+        '<div class="big-stat"><div class="tiny stat-kicker">本月亲密时光</div>' +
+          '<div class="stat-line"><span class="stat-num">8</span><span class="stat-unit">次</span><span class="delta">较上月 +2</span></div>' +
+          '<div class="tiny stat-sub">平均每周约 2 次 · 数据仅存本机</div></div>' +
+
+        '<div class="sec-title"><b>近 6 个月趋势</b><span>单位：次</span></div>' +
+        '<div class="card"><div class="chart">' + bars + '</div></div>' +
+
+        '<div class="dist-head"><b>本月分布</b><div class="dtabs">' +
+          '<button class="dtab active" data-dist="mood">心情分布</button>' +
+          '<button class="dtab" data-dist="way">方式分布</button>' +
+        '</div></div>' +
+
+        '<div class="card donut-wrap">' +
+          '<div class="donut" style="background:conic-gradient(var(--c1) 0 50%,var(--c2) 50% 75%,var(--c3) 75% 100%)">' +
+            '<div class="donut-c">心情</div></div>' +
+          '<div class="legend">' +
+            '<div class="legend-title dist-label">本月心情分布</div>' +
+            '<div class="legend-row"><i class="c1"></i><span class="legend-name-1">甜蜜</span><b class="legend-val-1">50%</b></div>' +
+            '<div class="legend-row"><i class="c2"></i><span class="legend-name-2">放松</span><b class="legend-val-2">25%</b></div>' +
+            '<div class="legend-row"><i class="c3"></i><span class="legend-name-3">开心</span><b class="legend-val-3">25%</b></div>' +
+          '</div>' +
+        '</div>' +
+
+        '<div class="card insight">' + ic('sparkle','icon-sm') +
+          '<div><b>小发现 · 高频时段</b><div class="tiny muted">你们最常在周末的夜晚相伴</div></div></div>' +
+      '</div>' +
+      tabbar('stat');
+  }
+
+  /* ---------- P1 倒数日首页 ---------- */
+  function p1(){
+    var items = [
+      ['anniv','heart','结婚纪念日','2027年5月20日 · 星期四','182','还剩 · 置顶',false,true],
+      ['life','calendar','妈妈生日','2026年12月15日 · 星期二','26','还剩',false,false],
+      ['work','clock','研究生初试','2026年12月19日 · 星期六','30','还剩',false,false],
+      ['festival','sparkle','一起看新年烟花','2027年1月1日 · 星期五','43','还剩',false,false],
+      ['anniv','check','恋爱一百天','2024年5月31日 · 星期五','100','已过',true,false]
+    ];
+    var list = '';
+    items.forEach(function(it){
+      list += '<div class="cd-item' + (it[7] ? ' pin' : '') + '" data-cat="' + it[0] + '">' +
+        '<span class="cd-ico">' + ic(it[1],'icon-sm') + '</span>' +
+        '<span class="cd-main"><span class="cd-name">' + it[2] + '</span><span class="cd-date">' + it[3] + '</span></span>' +
+        '<span class="cd-num' + (it[6] ? ' past' : '') + '"><b>' + it[4] + '</b><span>' + it[5] + '</span></span>' +
+      '</div>';
+    });
+
+    return statusbar() +
+      '<div class="sc-head"><div><h2 class="sc-title">早上好' + ic('sun','icon-sm') + '</h2>' +
+        '<p class="sc-sub">2026年11月19日 · 星期四</p></div>' +
+        '<button class="icon-btn">' + ic('bell','icon-sm') + '</button></div>' +
+      '<div class="sc-body">' +
+        '<div class="hero">' +
+          '<span class="hero-kicker">' + ic('heart','icon-xs') + '置顶 · 正数日</span>' +
+          '<div class="hero-rule"></div>' +
+          '<div class="hero-row"><span class="pfx">在一起第</span><span class="big-num">1000</span><span class="sfx">天</span></div>' +
+          '<div class="hero-foot">自 2024年2月22日 · 已温柔走过 2 年 9 个月</div>' +
+        '</div>' +
+
+        '<div class="sec-title"><b>我的倒数日</b><span>共 12 个</span></div>' +
+        '<div class="filter-tabs">' +
+          '<button class="f-tab active" data-filter="all">全部</button>' +
+          '<button class="f-tab" data-filter="life">生活</button>' +
+          '<button class="f-tab" data-filter="work">工作</button>' +
+          '<button class="f-tab" data-filter="festival">节日</button>' +
+          '<button class="f-tab" data-filter="anniv">纪念日</button>' +
+        '</div>' +
+        '<div class="cd-list">' + list + '</div>' +
+
+        '<div class="card summary">' + ic('shield','icon-sm') +
+          '<div class="txt"><b>数据仅存本机</b><div class="tiny muted">聚合展示不暴露单次明细</div></div>' +
+          ic('chevron-right','icon-sm muted') +
+        '</div>' +
+      '</div>' +
+      '<button class="fab" aria-label="新建倒数日">' + ic('plus') + '</button>' +
+      tabbar('home');
+  }
+
+  /* ---------- 注入 12 屏 ---------- */
+  var builders = {p4:p4, p5:p5, p1:p1};
+  $$('.phone[data-screen]').forEach(function(phone){
+    var build = builders[phone.getAttribute('data-screen')];
+    if(build){ $('.screen', phone).innerHTML = build(); }
+  });
+
+  /* ---------- 顶部导航定位与高亮 ---------- */
+  var navchips = $$('.navchip');
+  function setNavActive(id){
+    navchips.forEach(function(btn){
+      btn.classList.toggle('active', btn.getAttribute('data-goto') === id);
+    });
+  }
+  navchips.forEach(function(btn){
+    btn.addEventListener('click', function(){
+      var id = btn.getAttribute('data-goto');
+      var target = document.getElementById(id);
+      setNavActive(id);
+      if(target){
+        target.scrollIntoView({behavior:'smooth', block:'start'});
+        target.classList.add('flash');
+        window.setTimeout(function(){ target.classList.remove('flash'); }, 1400);
+      }
+    });
+  });
+  if('IntersectionObserver' in window){
+    var ids = navchips.map(function(b){ return b.getAttribute('data-goto'); });
+    var observer = new IntersectionObserver(function(entries){
+      entries.forEach(function(entry){
+        if(entry.isIntersecting){ setNavActive(entry.target.id); }
+      });
+    }, {rootMargin:'-12% 0px -70% 0px', threshold:0});
+    ids.forEach(function(id){
+      var el = document.getElementById(id);
+      if(el){ observer.observe(el); }
+    });
+  }
+
+  /* ---------- 放大预览 ---------- */
+  var lightbox = $('#lightbox');
+  var lightboxScreen = $('#lightboxScreen');
+  var lightboxPhone = $('#lightboxPhone');
+  var lightboxTitle = $('#lightboxTitle');
+  function openLightbox(phone){
+    var src = $('.screen', phone);
+    if(!src){ return; }
+    lightboxScreen.innerHTML = src.outerHTML;
+    lightboxPhone.className = 'lb-phone';
+    var col = phone.closest('.style-col');
+    if(col){
+      var match = (col.className || '').match(/theme-[a-z]+/);
+      if(match){ lightboxPhone.classList.add(match[0]); }
+    }
+    var title = phone.closest('.mock');
+    lightboxTitle.textContent = title ? ($('.mock-title', title) ? $('.mock-title', title).textContent : '页面预览') : '页面预览';
+    lightbox.classList.add('open');
+    document.body.style.overflow = 'hidden';
+  }
+  function closeLightbox(){
+    lightbox.classList.remove('open');
+    lightboxScreen.innerHTML = '';
+    document.body.style.overflow = '';
+  }
+  $$('.zoom-btn').forEach(function(btn){
+    btn.addEventListener('click', function(e){
+      e.stopPropagation();
+      openLightbox(btn.closest('.mock'));
+    });
+  });
+  $$('.phone').forEach(function(phone){
+    phone.addEventListener('click', function(e){
+      if(e.target.closest('button,input,textarea,[data-nozoom],.switch')){ return; }
+      openLightbox(phone);
+    });
+    phone.addEventListener('keydown', function(e){
+      if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); openLightbox(phone); }
+    });
+  });
+  $('#lbClose').addEventListener('click', closeLightbox);
+  lightbox.addEventListener('click', function(e){ if(e.target === lightbox){ closeLightbox(); } });
+  document.addEventListener('keydown', function(e){
+    if(e.key === 'Escape' && lightbox.classList.contains('open')){ closeLightbox(); }
+  });
+
+  /* ---------- 通用单选 / 多选 chips ---------- */
+  document.addEventListener('click', function(e){
+    var single = e.target.closest('[data-single] [data-val]');
+    if(single){
+      e.stopPropagation();
+      var sGroup = single.parentNode;
+      $$('[data-val]', sGroup).forEach(function(n){ n.classList.remove('active'); });
+      single.classList.add('active');
+      return;
+    }
+    var multi = e.target.closest('[data-multi] [data-val]');
+    if(multi){
+      e.stopPropagation();
+      multi.classList.toggle('active');
+      return;
+    }
+    var tab = e.target.closest('[data-tabbar] [data-tab]');
+    if(tab){
+      e.stopPropagation();
+      var bar = tab.parentNode;
+      $$('[data-tab]', bar).forEach(function(n){ n.classList.remove('active'); });
+      tab.classList.add('active');
+      return;
+    }
+    var filter = e.target.closest('[data-filter]');
+    if(filter){
+      e.stopPropagation();
+      var wrap = filter.closest('.sc-body');
+      $$('[data-filter]', wrap).forEach(function(n){ n.classList.remove('active'); });
+      filter.classList.add('active');
+      var key = filter.getAttribute('data-filter');
+      $$('.cd-item', wrap).forEach(function(item){
+        item.style.display = (key === 'all' || item.getAttribute('data-cat') === key) ? '' : 'none';
+      });
+      return;
+    }
+    var save = e.target.closest('.save-btn');
+    if(save){
+      e.stopPropagation();
+      if(save.classList.contains('saved')){ return; }
+      save.textContent = '已保存';
+      save.classList.add('saved');
+      window.setTimeout(function(){ save.textContent = '保存这次记录'; save.classList.remove('saved'); }, 1500);
+      return;
+    }
+  });
+
+  /* ---------- 统计页：心情分布 / 方式分布 Tab ---------- */
+  var distData = {
+    mood:{label:'心情', title:'本月心情分布', pct:[50,25,25], values:[['甜蜜','50%'],['放松','25%'],['开心','25%']]},
+    way:{label:'方式', title:'本月方式分布', pct:[62,25,13], values:[['避孕套','62%'],['体内','25%'],['体外','13%']]}
+  };
+  document.addEventListener('click', function(e){
+    var tab = e.target.closest('[data-dist]');
+    if(!tab){ return; }
+    e.stopPropagation();
+    var screen = tab.closest('.screen');
+    var kind = tab.getAttribute('data-dist');
+    var data = distData[kind];
+    if(!screen || !data){ return; }
+    $$('[data-dist]', screen).forEach(function(n){ n.classList.toggle('active', n === tab); });
+    var donut = $('.donut', screen);
+    if(donut){
+      var a = data.pct[0], b = a + data.pct[1];
+      donut.style.background = 'conic-gradient(var(--c1) 0 ' + a + '%,var(--c2) ' + a + '% ' + b + '%,var(--c3) ' + b + '% 100%)';
+      var center = $('.donut-c', donut);
+      if(center){ center.textContent = data.label; }
+    }
+    var title = $('.dist-label', screen);
+    if(title){ title.textContent = data.title; }
+    for(var i = 1; i <= 3; i++){
+      var name = $('.legend-name-' + i, screen);
+      var val = $('.legend-val-' + i, screen);
+      if(name){ name.textContent = data.values[i - 1][0]; }
+      if(val){ val.textContent = data.values[i - 1][1]; }
+    }
+  });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>双向倒数日 · 精致卡片 × 统一模型融合</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-font-smoothing:antialiased}
+html[data-theme="dark"]{
+  --page:#080b12;--panel:#121826;--card:#1b2433;--card2:#253049;
+  --text:#EDF1FB;--sub:#93A0B8;--dim:#68748c;--stroke:rgba(255,255,255,.12);--stroke2:rgba(255,255,255,.07);
+  --past:#5FD9C4;--pastS:rgba(63,185,168,.16);--future:#9FB4FF;--futureS:rgba(79,107,237,.18);
+  --today:#F5C46B;--todayS:rgba(240,190,103,.16);
+  --accent:#6C86F5;--bg:#0e1420;--bar:rgba(20,27,40,.96);--chip:#1d2637;
+}
+html[data-theme="light"]{
+  --page:#e9edf5;--panel:#fff;--card:#f4f7fc;--card2:#e8edf7;
+  --text:#1e2638;--sub:#6E7A93;--dim:#98a3b8;--stroke:rgba(30,45,80,.12);--stroke2:rgba(30,45,80,.07);
+  --past:#0f8f7e;--pastS:rgba(63,185,168,.14);--future:#4159c9;--futureS:rgba(79,107,237,.11);
+  --today:#c07f14;--todayS:rgba(240,190,103,.16);
+  --accent:#4f6bed;--bg:#f2f5fb;--bar:rgba(255,255,255,.96);--chip:#e8edf8;
+}
+body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;background:var(--page);color:var(--text);padding:16px 16px 30px;line-height:1.45}
+.wrap{max-width:1000px;margin:0 auto}
+h1{font-size:19px;font-weight:700;letter-spacing:.3px}
+.sub{font-size:11.5px;color:var(--sub);margin-top:4px;max-width:880px}
+.bar{display:flex;gap:10px;align-items:center;margin:10px 0 14px;flex-wrap:wrap}
+.bar button{background:var(--chip);border:1px solid var(--stroke);color:var(--sub);padding:6px 12px;border-radius:8px;font-size:11.5px;cursor:pointer}
+.bar .tip{font-size:10.5px;color:var(--dim)}
+.rulebar{background:var(--panel);border:1px solid var(--stroke);border-radius:12px;padding:10px 14px;margin-bottom:16px;font-size:10.5px;color:var(--sub);line-height:1.8}
+.rulebar b{color:var(--text)}
+.rulebar .sw{display:inline-block;width:9px;height:9px;border-radius:3px;vertical-align:middle;margin-right:3px}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px 14px;justify-items:center}
+@media(max-width:760px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:480px){.grid{grid-template-columns:1fr}}
+.unit{display:flex;flex-direction:column;align-items:center;gap:7px}
+.ulabel{font-size:12.5px;font-weight:700;color:var(--text);text-align:center;white-space:nowrap}
+.ulabel span{color:var(--accent)}
+.udesc{font-size:10px;color:var(--dim);text-align:center}
+
+.mini{width:189px;height:380px;overflow:hidden;flex-shrink:0;border-radius:20px}
+.phone{width:344px;height:690px;border-radius:38px;padding:8px;position:relative;transform:scale(.55);transform-origin:top left;
+  background:linear-gradient(160deg,#2b3141,#0d1119);box-shadow:0 14px 34px rgba(0,0,0,.45),inset 0 0 0 2px #000}
+html[data-theme="light"] .phone{background:linear-gradient(160deg,#c9d2e2,#9aa7bd)}
+.screen{width:100%;height:100%;border-radius:31px;overflow:hidden;display:flex;flex-direction:column;background:var(--bg)}
+.status{height:36px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 20px;font-size:11.5px;color:var(--text);font-weight:600;position:relative;z-index:2}
+.status .ic{font-size:10px;color:var(--sub)}
+.appbar{height:48px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 15px;border-bottom:1px solid var(--stroke);position:relative;z-index:2}
+.appbar b{font-size:18px;font-weight:700;color:var(--text)}
+.appbar .acts{display:flex;gap:8px}
+.appbar .ab{width:29px;height:29px;border-radius:9px;background:rgba(127,140,170,.14);border:1px solid var(--stroke);display:flex;align-items:center;justify-content:center;font-size:15px;color:var(--sub)}
+.appbar .ab.add{background:var(--accent);color:#fff;border-color:var(--accent)}
+.list{flex:1;overflow:hidden;padding:12px;position:relative;z-index:2}
+.emo{font-size:15px}
+.ttl{font-size:13px;font-weight:600;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.st{font-size:9.5px;color:var(--sub);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.p{color:var(--past)} .f{color:var(--future)} .t{color:var(--today)}
+.num{font-variant-numeric:tabular-nums;font-weight:800;line-height:1}
+.k{font-size:9px;color:var(--sub)}
+
+/* 1 渐变氛围卡 */
+.gcard1{border-radius:16px;padding:13px 14px;margin-bottom:9px;color:#fff;position:relative;overflow:hidden;box-shadow:0 8px 20px rgba(0,0,0,.22)}
+.gcard1::after{content:"";position:absolute;right:-24px;top:-24px;width:110px;height:110px;border-radius:50%;background:rgba(255,255,255,.1)}
+.gcard1 .h{display:flex;align-items:center;gap:6px;position:relative;z-index:1}
+.gcard1 .h .ttl{color:#fff;font-weight:700}
+.gcard1 .h .st{color:rgba(255,255,255,.78)}
+.gcard1 .body{display:flex;align-items:flex-end;justify-content:space-between;margin-top:12px;position:relative;z-index:1}
+.gcard1 .big{font-size:32px}
+.gcard1 .big small{font-size:12px;font-weight:600;margin-left:3px;opacity:.9}
+.gcard1 .side{text-align:right;font-size:10.5px;line-height:1.5}
+.gcard1 .side b{font-size:14px;font-weight:800}
+.gcard1 .tag{position:absolute;right:12px;top:10px;font-size:9px;background:rgba(255,255,255,.2);padding:2px 7px;border-radius:20px;z-index:2}
+
+/* 2 极简留白 */
+.mini2c{padding:11px 6px 13px;border-bottom:1px solid var(--stroke);margin-bottom:4px}
+.mini2c .row{display:flex;align-items:center;justify-content:space-between}
+.mini2c .lab{font-size:9.5px;letter-spacing:1px;color:var(--sub);text-transform:uppercase}
+.mini2c .pair{display:flex;gap:16px;margin-top:8px;align-items:baseline}
+.mini2c .pair .seg{text-align:left;min-width:0}
+.mini2c .pair .seg.big{text-align:right}
+.mini2c .pair .v{font-size:29px;letter-spacing:-1px;white-space:nowrap}
+.mini2c .pair .v.dt{font-size:11px;letter-spacing:0}
+.mini2c .pair .u{font-size:8.5px;color:var(--dim);letter-spacing:.5px;margin-top:2px;white-space:nowrap}
+
+/* 3 玻璃拟态 */
+.glass-wrap{position:relative}
+.glow{position:absolute;border-radius:50%;filter:blur(26px);opacity:.5;pointer-events:none}
+.glow.a{width:150px;height:150px;background:#4F6BED;top:-30px;left:-30px}
+.glow.b{width:130px;height:130px;background:#3FB9A8;bottom:60px;right:-30px}
+.gcard3{background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.18);border-radius:16px;padding:12px;margin-bottom:9px;backdrop-filter:blur(12px);position:relative;z-index:1}
+html[data-theme="light"] .gcard3{background:rgba(255,255,255,.7);border-color:rgba(255,255,255,.9)}
+.gcard3 .h{display:flex;align-items:center;gap:6px}
+.gcard3 .nums{display:flex;gap:8px;margin-top:10px}
+.gcard3 .chip{flex:1;border-radius:11px;padding:7px 8px;text-align:center;background:rgba(255,255,255,.06);border:1px solid var(--stroke);min-width:0}
+html[data-theme="light"] .gcard3 .chip{background:rgba(255,255,255,.6)}
+.gcard3 .chip .v{font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gcard3 .chip .v.dt{font-size:12px}
+.gcard3 .chip .k{color:var(--sub);margin-top:3px;font-size:8.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* 4 时间线 */
+.tl-item{display:flex;gap:11px;position:relative;padding-bottom:14px}
+.tl-item::before{content:"";position:absolute;left:9px;top:20px;bottom:-2px;width:2px;background:var(--stroke)}
+.tl-item:last-child::before{display:none}
+.tl-dot{width:20px;height:20px;border-radius:50%;background:var(--accent);flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:9px;color:#fff;z-index:1}
+.tl-body{flex:1;min-width:0}
+.tl-body .pair{display:flex;gap:12px;margin-top:8px}
+.tl-body .one{min-width:0}
+.tl-body .one .v{font-size:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tl-body .one .v.dt{font-size:11px}
+.tl-body .one .k{color:var(--sub);margin-top:2px;font-size:8.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* 5 双向票券 */
+.ticket{display:flex;border-radius:14px;overflow:hidden;margin-bottom:9px;background:var(--card);border:1px solid var(--stroke);position:relative}
+.ticket .half{flex:1;padding:10px 8px;text-align:center;position:relative;min-width:0}
+.ticket .half.l{background:linear-gradient(135deg,rgba(63,185,168,.18),rgba(63,185,168,.05))}
+.ticket .half.r{background:linear-gradient(135deg,rgba(79,107,237,.18),rgba(79,107,237,.05))}
+.ticket .half .v{font-size:22px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ticket .half .v.dt{font-size:12px}
+.ticket .half .k{color:var(--sub);margin-top:3px;font-size:8.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ticket .title{position:absolute;top:8px;left:0;right:0;text-align:center;font-size:10.5px;font-weight:600;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ticket .tear{position:absolute;left:50%;top:0;bottom:0;border-left:1px dashed var(--stroke)}
+.ticket .pad{height:26px}
+
+/* 6 柔光主副卡 */
+.softcard{background:var(--card);border:1px solid var(--stroke);border-radius:16px;padding:13px 14px;margin-bottom:9px;box-shadow:0 8px 22px rgba(60,80,150,.12);position:relative;overflow:hidden}
+.softcard::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--accent)}
+.softcard.past::before{background:var(--past)}
+.softcard.count::before{background:var(--future)}
+.softcard.todayc::before{background:var(--today)}
+.softcard .h{display:flex;align-items:center;gap:6px}
+.softcard .body{display:flex;align-items:flex-end;justify-content:space-between;margin-top:10px}
+.softcard .big{font-size:31px}
+.softcard .big small{font-size:11px;color:var(--sub);font-weight:600;margin-left:3px}
+.softcard .subline{font-size:10px;color:var(--sub);margin-top:6px;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.softcard .subline b{font-size:12px}
+
+.tabbar{height:55px;flex:none;display:flex;align-items:center;justify-content:space-around;border-top:1px solid var(--stroke);background:var(--bar);position:relative;z-index:2}
+.tab{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:48px}
+.tab i{font-size:17px;font-style:normal;color:var(--sub);line-height:1}
+.tab span{font-size:9.5px;color:var(--sub)}
+.tab.on i,.tab.on span{color:var(--accent);font-weight:700}
+.foot{font-size:10.5px;color:var(--dim);margin-top:16px;line-height:1.7}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>双向倒数日 · 精致卡片 × 统一模型融合</h1>
+  <p class="sub">把「精致卡片的视觉质感」与「主辅位统一模型」合体：6 种样式共用同一套填充规则——主位放最关心的数（大）、辅位放补充（小），颜色语义恒定；<b>单向时辅位用日期补位</b>，不塌陷、不浪费。每台手机都含全部 5 种状态。</p>
+  <div class="rulebar">
+    <b>统一规则：</b><span class="sw" style="background:var(--past)"></span>青绿＝已过　<span class="sw" style="background:var(--future)"></span>蓝紫＝还有　<span class="sw" style="background:var(--today)"></span>橙金＝今天　｜　双向＝两个数都在、单向＝主数 + 日期补辅位、今天＝今天 + 当天日期
+  </div>
+  <div class="bar">
+    <button id="themeBtn">切换到浅色</button>
+    <span class="tip">看统一模型说明请打开「双向倒数日-单向双向统一方案.html」</span>
+  </div>
+  <div class="grid" id="grid"></div>
+  <p class="foot">样例（从上到下）：结婚纪念日(双向倒数 2502/128)、在一起的日子(双向正数 1286/19)、大学毕业(单向正数 7364)、妈妈生日(单向倒数 5)、期末考试(今天)。六种风格：渐变氛围卡 / 极简留白 / 玻璃拟态 / 时间线 / 双向票券 / 柔光主副卡。仅设计稿，未改源码。</p>
+</div>
+<script>
+var items=[
+  {emoji:'💍',title:'结婚纪念日',st:'每年 · 3月30日',past:2502,future:128,aux:'2027.03.30'},
+  {emoji:'❤️',title:'在一起的日子',st:'每月 12 日',past:1286,future:19,aux:'每月12日'},
+  {emoji:'🎓',title:'大学毕业',st:'2006年7月5日',past:7364,future:null,aux:'始于 2006.07.05'},
+  {emoji:'🎂',title:'妈妈生日',st:'农历 · 每年',past:null,future:5,aux:'农历十月廿五'},
+  {emoji:'📝',title:'期末考试',st:'11月24日 · 今天',past:null,future:0,aux:'11月24日'}
+];
+function fmt(n){return (n===null||n===undefined)?'':n.toLocaleString('zh-CN')}
+function today(it){return it.future===0}
+function hp(it){return it.past!==null&&it.past!==undefined}
+function hf(it){return it.future!==null&&it.future!==undefined}
+function mainVal(it){ if(today(it))return '今天'; if(hf(it))return fmt(it.future); return fmt(it.past); }
+function mainCls(it){ return today(it)?'t':(hf(it)?'f':'p'); }
+function typeTag(it){ return today(it)?'今天':(hp(it)&&hf(it)?'双向':(hf(it)?'倒数':'正数')); }
+
+/* 1 渐变氛围卡：主数字 + 右侧辅（双向给另一数，单向给日期） */
+var grads=['linear-gradient(135deg,#5b6ec9,#8a6fd8)','linear-gradient(135deg,#d9759a,#c463a8)','linear-gradient(135deg,#2f9c8e,#3fae95)','linear-gradient(135deg,#d99a3f,#e0b45c)','linear-gradient(135deg,#e0705f,#e2936e)'];
+function s1(){return items.map(function(it,i){
+  var side;
+  if(today(it)) side='<div class="side"><b>今天</b><br>'+it.aux+'</div>';
+  else if(hp(it)&&hf(it)) side='<div class="side"><b>'+fmt(it.future)+'</b> 天后<br><span style="opacity:.82">已过 '+fmt(it.past)+'</span></div>';
+  else if(hp(it)) side='<div class="side"><b>'+fmt(it.past)+'</b> 天<br><span style="opacity:.82">'+it.aux+'</span></div>';
+  else side='<div class="side"><b>'+fmt(it.future)+'</b> 天后<br><span style="opacity:.82">'+it.aux+'</span></div>';
+  return '<div class="gcard1" style="background:'+grads[i]+'"><span class="tag">'+typeTag(it)+'</span>'+
+   '<div class="h"><span class="emo">'+it.emoji+'</span><div><div class="ttl">'+it.title+'</div><div class="st">'+it.st+'</div></div></div>'+
+   '<div class="body"><div class="big">'+mainVal(it)+'<small>天</small></div>'+side+'</div></div>';
+}).join('')}
+
+/* 2 极简留白：左已过/右还有，单向时缺位显示日期 */
+function shortDate(s){return s.replace(/.*?(\d{4})\.(\d{2})\.(\d{2}).*/,'$1.$2.$3').replace('农历','').replace('始于 ','')}
+function s2(){return items.map(function(it){
+  var pV=hp(it)?fmt(it.past):'—', pU='已过';
+  var fV=today(it)?'今天':(hf(it)?fmt(it.future):'—'), fU='还有';
+  if(!hp(it)){pV=shortDate(it.aux);pU='目标日';}
+  if(!hf(it)&&!today(it)){fV=shortDate(it.aux);fU='目标日';}
+  return '<div class="mini2c"><div class="row"><div class="ttl">'+it.emoji+' '+it.title+'</div><div class="lab">'+typeTag(it)+'</div></div>'+
+   '<div class="pair"><div class="seg"><div class="v p'+(pV.length>5?' dt':'')+'">'+pV+'</div><div class="u">'+pU+'</div></div>'+
+   '<div class="seg big"><div class="v '+(today(it)?'t':'f')+(fV.length>5?' dt':'')+'">'+fV+'</div><div class="u">'+fU+'</div></div></div></div>';
+}).join('')}
+
+/* 3 玻璃拟态：两枚芯片，单向缺位芯片显示日期 */
+function s3(){return '<div class="glass-wrap"><div class="glow a"></div><div class="glow b"></div>'+items.map(function(it){
+  var pV=hp(it)?fmt(it.past):shortDate(it.aux), pK=hp(it)?'已过':'目标日';
+  var fV=today(it)?'今天':(hf(it)?fmt(it.future):shortDate(it.aux)), fK=today(it)?'今天':(hf(it)?'还有':'目标日');
+  var fC=today(it)?'t':'f';
+  return '<div class="gcard3"><div class="h"><span class="emo">'+it.emoji+'</span><div><div class="ttl">'+it.title+'</div><div class="st">'+it.st+'</div></div></div>'+
+   '<div class="nums"><div class="chip"><div class="v p'+(pV.length>5?' dt':'')+'">'+pV+'</div><div class="k">'+pK+'</div></div>'+
+   '<div class="chip"><div class="v '+fC+(fV.length>5?' dt':'')+'">'+fV+'</div><div class="k">'+fK+'</div></div></div></div>';
+}).join('')+'</div>'}
+
+/* 4 时间线：两值并列，单向缺位显示日期 */
+function s4(){return items.map(function(it){
+  var pV=hp(it)?fmt(it.past):shortDate(it.aux), pK=hp(it)?'已过':'目标日';
+  var fV=today(it)?'今天':(hf(it)?fmt(it.future):shortDate(it.aux)), fK=today(it)?'今天':(hf(it)?'还有':'目标日');
+  return '<div class="tl-item"><div class="tl-dot">'+it.emoji+'</div><div class="tl-body"><div class="ttl">'+it.title+'</div><div class="st">'+it.st+'</div>'+
+   '<div class="pair"><div class="one"><div class="v p'+(pV.length>5?' dt':'')+'">'+pV+'</div><div class="k">'+pK+'</div></div>'+
+   '<div class="one"><div class="v '+(today(it)?'t':'f')+(fV.length>5?' dt':'')+'">'+fV+'</div><div class="k">'+fK+'</div></div></div></div></div>';
+}).join('')}
+
+/* 5 双向票券：左已过/右还有，单向缺位显示日期 */
+function s5(){return items.map(function(it){
+  var pV=hp(it)?fmt(it.past):shortDate(it.aux), pK=hp(it)?'已过天数':'目标日';
+  var fV=today(it)?'今天':(hf(it)?fmt(it.future):shortDate(it.aux)), fK=today(it)?'今天':(hf(it)?'还有天数':'目标日');
+  return '<div class="ticket"><div class="tear"></div><div class="title">'+it.emoji+' '+it.title+'</div><div class="pad"></div>'+
+   '<div class="half l"><div class="v p'+(pV.length>5?' dt':'')+'">'+pV+'</div><div class="k">'+pK+'</div></div>'+
+   '<div class="half r"><div class="v '+(today(it)?'t':'f')+(fV.length>5?' dt':'')+'">'+fV+'</div><div class="k">'+fK+'</div></div></div>';
+}).join('')}
+
+/* 6 柔光主副卡：主数字 + 副信息行（双向给另一数，单向给日期） */
+function s6(){return items.map(function(it){
+  var sub;
+  if(today(it)) sub='<div class="subline"><b class="t">今天</b> · '+it.aux+'</div>';
+  else if(hp(it)&&hf(it)) sub='<div class="subline"><span class="p">已过 '+fmt(it.past)+'</span> · 还有 <b class="f">'+fmt(it.future)+'</b> 天</div>';
+  else if(hp(it)) sub='<div class="subline">'+it.aux+'</div>';
+  else sub='<div class="subline">'+it.aux+' · 还有 <b class="f">'+fmt(it.future)+'</b> 天</div>';
+  var cc=today(it)?'todayc':(hf(it)?'count':'past');
+  return '<div class="softcard '+cc+'"><div class="h"><span class="emo">'+it.emoji+'</span><div><div class="ttl">'+it.title+'</div><div class="st">'+it.st+'</div></div></div>'+
+   '<div class="body"><div class="big '+mainCls(it)+'">'+mainVal(it)+'<small>天</small></div></div>'+sub+'</div>';
+}).join('')}
+
+var schemes=[
+  {n:'① 渐变氛围卡',d:'渐变背景，主数字大、辅位放日期',r:s1},
+  {n:'② 极简留白',d:'超大数字，单向缺位改显示目标日',r:s2},
+  {n:'③ 玻璃拟态',d:'两枚芯片，缺位芯片用日期填充',r:s3},
+  {n:'④ 时间线',d:'节点串接，两值并列缺位补日期',r:s4},
+  {n:'⑤ 双向票券',d:'撕口两侧，单向缺侧显示日期',r:s5},
+  {n:'⑥ 柔光主副卡',d:'主数字突出，副行给另一数或日期',r:s6}
+];
+function shell(inner){return '<div class="mini"><div class="phone"><div class="screen">'+
+ '<div class="status"><span>20:52</span><span class="ic">▮▮▮ ◔ ▰</span></div>'+
+ '<div class="appbar"><b>倒数日</b><div class="acts"><div class="ab">⋯</div><div class="ab add">＋</div></div></div>'+
+ '<div class="list">'+inner+'</div>'+
+ '<div class="tabbar"><div class="tab"><i>⌂</i><span>首页</span></div><div class="tab on"><i>◷</i><span>倒数日</span></div><div class="tab"><i>✎</i><span>记录</span></div><div class="tab"><i>☺</i><span>我的</span></div></div>'+
+ '</div></div></div>'}
+var grid=document.getElementById('grid');
+schemes.forEach(function(s){
+  var el=document.createElement('div'); el.className='unit';
+  el.innerHTML='<div class="ulabel"><span>'+s.n+'</span></div><div class="udesc">'+s.d+'</div>'+shell(s.r());
+  grid.appendChild(el);
+});
+document.getElementById('themeBtn').onclick=function(){
+  var c=document.documentElement.dataset.theme;
+  document.documentElement.dataset.theme=c==='dark'?'light':'dark';
+  this.textContent=c==='dark'?'切换到深色':'切换到浅色';
+};
+</script>
+</body>
+</html>

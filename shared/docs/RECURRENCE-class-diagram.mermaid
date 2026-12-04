@@ -1,0 +1,149 @@
+classDiagram
+    class CountdownEntity {
+        +String id
+        +String title
+        +String targetDate
+        +String category
+        +String tone
+        +Boolean isPinned
+        +Int sortOrder
+        +Boolean includeStartDay
+        +Int remindDays
+        +String calendarType
+        +Int lunarYear
+        +Int lunarMonth
+        +Int lunarDay
+        +Boolean lunarLeap
+        +String originDate
+        +String repeatUnit
+        +Int repeatInterval
+        +String endType
+        +Int endCount
+        +String endDate
+        +String landing
+        +String note
+        +Long createdAt
+        +Long updatedAt
+    }
+    class RepeatUnit {
+        <<enumeration>>
+        NONE
+        YEAR
+        MONTH
+        DAY
+    }
+    class EndType {
+        <<enumeration>>
+        FOREVER
+        COUNT
+        UNTIL_DATE
+    }
+    class Landing {
+        <<enumeration>>
+        CLAMP
+        SKIP
+    }
+    class RepeatRule {
+        +String calendarType
+        +LocalDate originDate
+        +Int lunarMonth
+        +Int lunarDay
+        +Boolean lunarLeap
+        +RepeatUnit unit
+        +Int interval
+        +EndType endType
+        +Int endCount
+        +LocalDate endDate
+        +Landing landing
+    }
+    class Occurrence {
+        +LocalDate date
+        +Int index
+    }
+    class Anchor {
+        +Boolean valid
+        +LocalDate originDate
+        +LocalDate nextDate
+        +Int nextIndex
+        +Int positiveDays
+        +Int remainingDays
+        +Boolean isToday
+        +Boolean ended
+        +Int emittedSoFar
+    }
+    class RecurrenceEngine {
+        <<object>>
+        +anchorFor(e, today) Anchor
+        +anchor(rule, today, includeStartDay) Anchor
+        +occurrences(rule, fromStep, maxSteps) Sequence~Occurrence~
+        +occurrenceAtStep(rule, step) LocalDate
+        +previewNextDates(rule, count, after) List~LocalDate~
+        +fromEntity(e) RepeatRule
+        -resolveSolar(rule, step) LocalDate
+        -resolveLunar(rule, step) LocalDate
+    }
+    class LunarUtils {
+        <<object / top-level>>
+        +lunarMonthOrdinal(year, month, leap) Int
+        +lunarMonthFromOrdinal(ordinal) LunarMonth
+        +lunarToSolar(y,m,d,leap) LocalDate
+        +solarToLunar(date) LunarDate
+        +lunarMonthDayCount(y,m,leap) Int
+        +nextLunarSolar(m,d,leap,from) LocalDate
+    }
+    class AppViewModel {
+        +StateFlow~List~CountdownEntity~~ countdowns
+        +StateFlow~LocalDate~ today
+        +anchorFor(e) Anchor
+        +saveCountdown(...) Unit
+        +buildJson() String
+        +buildExcel() ByteArray
+        +prepareImport(...)
+        +mask(text) String
+        +maskNumber(n) String
+    }
+    class CountdownDao {
+        <<interface>>
+        +all() Flow~List~CountdownEntity~~
+        +byId(id) CountdownEntity
+        +insert(item)
+        +update(item)
+        +updateSortOrder(id, order)
+    }
+    class AppDatabase {
+        +Int version = 8
+        +MIGRATION_7_8
+        +countdownDao() CountdownDao
+    }
+    class Notifier {
+        <<object>>
+        +checkAndNotify(context, items)
+    }
+    class CountdownScreens {
+        <<Composable>>
+        +CountdownListScreen()
+        +CountdownFormScreen()
+        +CountdownDetailScreen()
+        -CountdownRow() 双锚点
+    }
+    class HomeScreen {
+        <<Composable>>
+        +HomeScreen()
+        -pickHeroCountdown()
+    }
+
+    RepeatRule --> RepeatUnit : unit
+    RepeatRule --> EndType : endType
+    RepeatRule --> Landing : landing
+    RecurrenceEngine ..> RepeatRule : 输入
+    RecurrenceEngine ..> Anchor : 输出
+    RecurrenceEngine ..> Occurrence : 生成
+    RecurrenceEngine ..> LunarUtils : 农历落点复用
+    AppViewModel --> RecurrenceEngine : anchorFor 代理
+    AppViewModel --> CountdownDao : 读写
+    AppViewModel --> AppDatabase : get()
+    Notifier --> AppViewModel : anchorFor
+    CountdownScreens --> AppViewModel : 收集 today/countdowns
+    HomeScreen --> AppViewModel : 收集 today/countdowns
+    CountdownEntity <.. CountdownDao : CRUD
+    AppDatabase --> CountdownDao : 提供

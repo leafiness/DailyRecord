@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>日常记录 · 更新源</title>
+<style>
+  :root{
+    --bg:#EDF2FA; --card:rgba(255,255,255,.74); --stroke:rgba(255,255,255,.8);
+    --text:#22304A; --sub:#6B7A96; --accent:#4F6BED; --accentStrong:#2F4FC7;
+    --shadow:0 8px 32px rgba(48,70,120,.13),0 2px 8px rgba(48,70,120,.06);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#121826; --card:rgba(143,164,255,.08); --stroke:rgba(143,164,255,.18);
+      --text:#EDF1FB; --sub:#9BA7C0; --accent:#8FA4FF; --accentStrong:#B9C6FF;
+      --shadow:0 8px 32px rgba(0,0,0,.42);
+    }
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; min-height:100vh; display:flex; align-items:center; justify-content:center;
+    padding:24px; font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+    background-color:var(--bg);
+    background-image:
+      radial-gradient(40% 30% at 15% 8%, rgba(79,107,237,.22), transparent 100%),
+      radial-gradient(38% 28% at 88% 22%, rgba(72,176,204,.18), transparent 100%);
+    background-attachment:fixed; color:var(--text); letter-spacing:.2px;
+  }
+  .card{
+    width:100%; max-width:420px; padding:28px 24px; border-radius:24px;
+    background:var(--card); border:1px solid var(--stroke); box-shadow:var(--shadow);
+    backdrop-filter:blur(24px) saturate(180%); -webkit-backdrop-filter:blur(24px) saturate(180%);
+  }
+  h1{margin:0 0 4px; font-size:19px; font-weight:600}
+  .sub{margin:0 0 20px; font-size:12px; color:var(--sub)}
+  .ver{
+    display:inline-flex; align-items:baseline; gap:8px; margin-bottom:18px;
+    padding:10px 14px; border-radius:14px; background:rgba(79,107,237,.10);
+    border:1px solid rgba(79,107,237,.2);
+  }
+  .ver b{font-size:26px; font-weight:600; color:var(--accentStrong); line-height:1}
+  .ver span{font-size:11px; color:var(--sub)}
+  .label{font-size:11px; color:var(--sub); margin:0 0 8px; font-weight:600}
+  ul{margin:0 0 20px; padding-left:18px; font-size:12.5px; line-height:1.9}
+  ul li::marker{color:var(--accent)}
+  .btn{
+    display:flex; align-items:center; justify-content:center; gap:8px;
+    width:100%; padding:13px; border-radius:14px; text-decoration:none;
+    background:var(--accent); color:#fff; font-size:13.5px; font-weight:600;
+    border:1px solid var(--accent); box-shadow:0 6px 18px rgba(79,107,237,.26);
+  }
+  .btn:active{transform:scale(.99)}
+  .meta{margin-top:14px; font-size:10.5px; color:var(--sub); line-height:1.8; text-align:center}
+  .err{padding:12px; border-radius:12px; background:rgba(194,90,120,.12); font-size:12px; color:#B05270}
+  /* 历史更新日志 */
+  .history-btn{
+    display:flex; align-items:center; justify-content:center; gap:6px;
+    width:100%; margin-top:10px; padding:11px; border-radius:14px; cursor:pointer;
+    background:rgba(79,107,237,.10); color:var(--accentStrong); font-size:12.5px; font-weight:600;
+    border:1px solid rgba(79,107,237,.24); transition:background .15s;
+  }
+  .history-btn:hover{background:rgba(79,107,237,.18)}
+  .history-btn .chev{transition:transform .2s; font-size:11px}
+  .history-btn.open .chev{transform:rotate(180deg)}
+  .history-panel{margin-top:12px; max-height:46vh; overflow-y:auto; padding-right:4px}
+  .history-panel::-webkit-scrollbar{width:5px}
+  .history-panel::-webkit-scrollbar-thumb{background:rgba(79,107,237,.3); border-radius:3px}
+  .hitem{padding:12px 0; border-top:1px solid rgba(127,140,180,.18)}
+  .hitem:first-child{border-top:none}
+  .hhead{display:flex; align-items:baseline; gap:8px; flex-wrap:wrap}
+  .hver{font-size:14px; font-weight:600; color:var(--accentStrong)}
+  .hmeta{font-size:10px; color:var(--sub)}
+  .hlist{margin:6px 0 0; padding-left:16px; font-size:11.5px; line-height:1.7; color:var(--sub)}
+  .hlist li::marker{color:var(--accent)}
+  .htitle{font-size:11.5px; color:var(--sub); margin-top:5px; line-height:1.6}
+  .hloading{font-size:11.5px; color:var(--sub); text-align:center; padding:10px}
+</style>
+</head>
+<body>
+<div class="card">
+  <h1>日常记录 · 更新源</h1>
+  <p class="sub">应用内在线更新使用的版本信息与安装包</p>
+  <div id="root"><div class="err">正在读取版本信息…</div></div>
+</div>
+<script>
+  (function () {
+    var SHARECODE = "H73H56FD7Q";
+    var root = document.getElementById("root");
+    function esc(s){var d=document.createElement("div");d.textContent=String(s==null?"":s);return d.innerHTML;}
+    function fmtSize(n){n=Number(n)||0;if(n<=0)return "大小未知";if(n<1048576)return Math.round(n/1024)+" KB";return (n/1048576).toFixed(1)+" MB";}
+    function renderHistoryPanel(panel) {
+      fetch("history.json?sharecode=" + SHARECODE + "&t=" + Date.now(), { cache: "no-store" })
+        .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
+        .then(function (arr) {
+          if (!Array.isArray(arr) || !arr.length) { panel.innerHTML = '<div class="hloading">暂无历史记录</div>'; return; }
+          var html = arr.map(function (v) {
+            var changes = (v.changelog || []).map(function (c, i) { return "<li>" + (i + 1) + ". " + esc(c) + "</li>"; }).join("");
+            var meta = [v.publishedAt ? "发布 " + esc(v.publishedAt) : "", v.buildNumber ? "build " + esc(v.buildNumber) : ""].filter(Boolean).join("　·　");
+            var body = changes
+              ? '<ul class="hlist">' + changes + "</ul>"
+              : '<div class="htitle">' + esc(v.title || "—") + "</div>";
+            return '<div class="hitem"><div class="hhead"><span class="hver">v' + esc(v.version) + "</span>" +
+              (meta ? '<span class="hmeta">' + meta + "</span>" : "") + "</div>" + body + "</div>";
+          }).join("");
+          panel.innerHTML = html;
+        })
+        .catch(function (e) { panel.innerHTML = '<div class="hloading">历史记录读取失败：' + esc(e.message) + "</div>"; });
+    }
+
+    fetch("version.json?sharecode=" + SHARECODE + "&t=" + Date.now(), { cache: "no-store" })
+      .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
+      .then(function (j) {
+        var list = (j.changelog || []).map(function (c, i) { return "<li>" + (i + 1) + ". " + esc(c) + "</li>"; }).join("");
+        root.innerHTML =
+          '<div class="ver"><b>v' + esc(j.version) + "</b><span>build " + esc(j.buildNumber) + "</span></div>" +
+          '<p class="label">本次更新</p><ul>' + (list || "<li>—</li>") + "</ul>" +
+          '<a class="btn" href="' + esc(j.apkUrl) + '">下载安装包</a>' +
+          '<button class="history-btn" id="histBtn"><span>查看全部历史更新日志</span><span class="chev">▾</span></button>' +
+          '<div class="history-panel" id="histPanel" style="display:none"><div class="hloading">点击展开</div></div>' +
+          '<div class="meta">发布于 ' + esc(j.publishedAt) + "　·　安装包 " + fmtSize(j.apkSize) + "　·　" +
+          (j.force ? "此版本为必更新版本" : "常规更新") + "</div>";
+        var btn = document.getElementById("histBtn");
+        var panel = document.getElementById("histPanel");
+        var loaded = false;
+        btn.addEventListener("click", function () {
+          var opening = panel.style.display === "none";
+          panel.style.display = opening ? "block" : "none";
+          btn.classList.toggle("open", opening);
+          if (opening && !loaded) { loaded = true; renderHistoryPanel(panel); }
+        });
+      })
+      .catch(function (e) {
+        root.innerHTML = '<div class="err">读取版本信息失败：' + esc(e.message) + "</div>";
+      });
+  })();
+</script>
+</body>
+</html>

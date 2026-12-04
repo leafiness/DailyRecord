@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>倒数日卡片样式集 · GitHub 灵感</title>
+<style>
+* { margin:0; padding:0; box-sizing:border-box; -webkit-font-smoothing:antialiased; }
+body { font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif; background:#0e1119; color:#d7deec; padding:28px 20px 60px; }
+.wrap { max-width:1200px; margin:0 auto; }
+h1 { font-size:20px; color:#fff; margin-bottom:6px; }
+.sub { font-size:13px; color:#8792a8; margin-bottom:22px; line-height:1.7; }
+.bar { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:26px; }
+.bar button { background:#171d2b; border:1px solid #2b3446; color:#9aa6bd; padding:8px 14px; border-radius:9px; font-size:12.5px; cursor:pointer; }
+.bar button.on { background:#4F6BED; border-color:#4F6BED; color:#fff; }
+.grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:18px; }
+.item { background:#151b28; border:1px solid #26304a; border-radius:18px; padding:16px; }
+.item .src { font-size:11.5px; color:#66718a; margin-bottom:4px; }
+.item .name { font-size:14px; color:#eaf0ff; font-weight:600; margin-bottom:12px; }
+.item .desc { font-size:11.5px; color:#8390a8; line-height:1.65; margin-top:12px; border-top:1px dashed #2a344a; padding-top:10px; }
+.card { background:#1e2638; border-radius:14px; padding:16px; color:#eaf0ff; }
+.hint { font-size:11px; color:#5f6a82; margin-top:26px; line-height:1.7; }
+
+.c1row { display:flex; align-items:center; gap:12px; }
+.c1ico { width:42px; height:42px; border-radius:12px; display:flex; align-items:center; justify-content:center; font-size:19px; flex-shrink:0; }
+.c1t { flex:1; font-size:16px; font-weight:600; }
+.c1s { font-size:12px; color:#93a0b8; margin-top:3px; }
+.c1n { font-size:27px; font-weight:700; text-align:right; line-height:1; }
+
+.c2top { display:flex; align-items:center; gap:8px; font-size:11.5px; color:#93a0b8; }
+.c2avatar { width:28px; height:28px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:14px; }
+.c2big { display:flex; align-items:baseline; gap:7px; margin-top:12px; }
+.c2num { font-size:44px; font-weight:700; line-height:1; font-variant-numeric:tabular-nums; }
+.c2unit { font-size:13px; color:#93a0b8; }
+
+.c3 { background:linear-gradient(135deg,#3a4a86,#5b4a9c); }
+.c3tag { display:inline-block; font-size:11px; background:rgba(255,255,255,.2); padding:4px 10px; border-radius:20px; color:#fff; }
+.c3title { font-size:16px; font-weight:600; margin-top:14px; color:#fff; }
+.c3num { font-size:40px; font-weight:700; margin-top:6px; line-height:1; }
+.c3foot { font-size:11.5px; color:rgba(255,255,255,.82); margin-top:14px; border-top:1px solid rgba(255,255,255,.2); padding-top:10px; }
+
+.c4 { display:flex; align-items:center; gap:14px; }
+.c4num { font-size:34px; font-weight:700; font-variant-numeric:tabular-nums; }
+
+.c5 { text-align:center; }
+.c5label { font-size:11px; color:#93a0b8; letter-spacing:2px; }
+.c5digits { display:flex; justify-content:center; gap:6px; margin-top:10px; }
+.flip { width:44px; height:56px; border-radius:8px; background:#111726; border:1px solid #34405c; display:flex; align-items:center; justify-content:center; font-size:30px; font-weight:700; font-variant-numeric:tabular-nums; position:relative; }
+.flip::after { content:""; position:absolute; left:0; right:0; top:50%; border-top:1px solid rgba(0,0,0,.55); }
+
+.c6 { border:1px solid #3a465f; box-shadow:none; }
+.c6row { display:flex; justify-content:space-between; align-items:center; }
+.c6num { font-size:36px; font-weight:700; color:#8FA4FF; }
+
+.c7 { display:flex; gap:12px; align-items:flex-start; }
+.c7num { font-size:40px; font-weight:800; color:#ffd479; line-height:1; min-width:76px; }
+.c7title { font-size:15px; font-weight:600; }
+.c7meta { font-size:11.5px; color:#93a0b8; margin-top:5px; }
+
+.c8 { background:#1a2333; border-left:3px solid #3FB9A8; }
+.c8num { font-size:46px; font-weight:700; color:#6BD8C8; line-height:1; }
+
+.coexist { background:#141b29; border:1px solid #2b3650; border-radius:18px; padding:18px 20px; margin-bottom:26px; }
+.coexist h2 { font-size:15px; color:#eaf0ff; margin-bottom:6px; }
+.coexist .lead { font-size:12px; color:#8792a8; line-height:1.7; margin-bottom:16px; }
+.coexist .panel { background:#111726; border:1px solid #26304a; border-radius:14px; padding:14px; margin-bottom:10px; }
+.coexist .plabel { font-size:11px; color:#66718a; margin-bottom:10px; }
+.r3 { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; }
+.sc { background:#1a2233; border-radius:12px; padding:12px; min-height:96px; }
+.sc .kind { font-size:10.5px; letter-spacing:.5px; margin-bottom:8px; }
+.sc .num { font-size:30px; font-weight:700; line-height:1; }
+.sc .unit { font-size:11px; margin-left:3px; }
+.sc .ttl { font-size:12.5px; font-weight:600; margin-top:8px; }
+.sc .meta { font-size:10.5px; color:#8390a8; margin-top:3px; }
+.sc.future { border-left:3px solid #8FA4FF; }
+.sc.future .kind, .sc.future .num { color:#B9C6FF; }
+.sc.past { border-left:3px solid #3FB9A8; }
+.sc.past .kind, .sc.past .num { color:#6BD8C8; }
+.sc.today { border-left:3px solid #E5A23D; }
+.sc.today .kind, .sc.today .num { color:#F0BE67; }
+.rule { font-size:11.5px; color:#9aa6bd; line-height:1.85; margin-top:4px; }
+.rule b { color:#d7deec; font-weight:600; }
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>倒数日卡片样式集</h1>
+<p class="sub">灵感来源：GitHub 开源项目（萤 ying · CountDownList · Days Until · Birthday Reminder 等）。全部按本 App 的深色玻璃配色重绘，仅作视觉参考，未改动源码。</p>
+<div class="bar" id="bar">
+  <button data-v="all" class="on">全部</button>
+  <button data-v="list">列表紧凑型</button>
+  <button data-v="hero">大卡片型</button>
+  <button data-v="special">特殊视觉</button>
+</div>
+<div class="coexist">
+<h2>一套样式，同时展示正数日与倒数日</h2>
+<p class="lead">同一个列表、同一张卡片，靠「颜色 + 标签 + 文案方向」区分三种状态，不需要为此做两套样式。下面是当前 App 的真实规则，用三种卡片样式各演示一遍。</p>
+
+<div class="panel">
+<div class="plabel">演示一：当前横向列表卡片 —— 三类状态混排</div>
+<div class="r3">
+<div class="sc future">
+<div class="kind">倒数日 · 还剩</div>
+<div><span class="num">128</span><span class="unit">天</span></div>
+<div class="ttl">结婚纪念日</div>
+<div class="meta">2027年3月30日</div>
+</div>
+<div class="sc past">
+<div class="kind">正数日 · 已过</div>
+<div><span class="num">7364</span><span class="unit">天</span></div>
+<div class="ttl">大学毕业</div>
+<div class="meta">2006年7月5日</div>
+</div>
+<div class="sc today">
+<div class="kind">就是今天</div>
+<div><span class="num">0</span><span class="unit">天</span></div>
+<div class="ttl">结婚纪念日</div>
+<div class="meta">今天 · 2026年11月23日</div>
+</div>
+</div>
+</div>
+
+<div class="panel">
+<div class="plabel">演示二：萤 ying 头像+大天数 —— 同一套组件的两种状态</div>
+<div class="r3">
+<div class="sc future">
+<div class="kind">倒数日</div>
+<div><span class="num">25</span><span class="unit">天</span></div>
+<div class="ttl">妈妈生日</div>
+<div class="meta">还有 25 天</div>
+</div>
+<div class="sc past">
+<div class="kind">正数日</div>
+<div><span class="num">7364</span><span class="unit">天</span></div>
+<div class="ttl">大学毕业</div>
+<div class="meta">已经 7364 天 · 20 年</div>
+</div>
+<div class="sc today">
+<div class="kind">今天</div>
+<div><span class="num">—</span><span class="unit"></span></div>
+<div class="ttl">考试日</div>
+<div class="meta">就是今天，加油</div>
+</div>
+</div>
+</div>
+
+<div class="panel">
+<div class="plabel">演示三：渐变氛围卡 —— 文案方向随状态切换</div>
+<div class="r3">
+<div class="sc future" style="background:linear-gradient(135deg,#3a4a86,#5b4a9c);border-left-color:#B9C6FF">
+<div class="kind" style="color:#fff">倒数日</div>
+<div style="color:#fff"><span class="num" style="color:#fff">128</span><span class="unit" style="color:#fff">天</span></div>
+<div class="ttl" style="color:#fff">距离结婚纪念日</div>
+<div class="meta" style="color:rgba(255,255,255,.85)">把期待，过成日常。</div>
+</div>
+<div class="sc past" style="background:linear-gradient(135deg,#1f6b63,#2f9c8e);border-left-color:#6BD8C8">
+<div class="kind" style="color:#fff">正数日</div>
+<div style="color:#fff"><span class="num" style="color:#fff">7364</span><span class="unit" style="color:#fff">天</span></div>
+<div class="ttl" style="color:#fff">毕业已经</div>
+<div class="meta" style="color:rgba(255,255,255,.85)">回望过去，珍惜当下。</div>
+</div>
+<div class="sc today" style="background:linear-gradient(135deg,#8a6a2a,#c08a35);border-left-color:#F0BE67">
+<div class="kind" style="color:#fff">今天</div>
+<div style="color:#fff"><span class="num" style="color:#fff">0</span><span class="unit" style="color:#fff">天</span></div>
+<div class="ttl" style="color:#fff">就是今天</div>
+<div class="meta" style="color:rgba(255,255,255,.85)">最好的日子，就是当下。</div>
+</div>
+</div>
+</div>
+
+<div class="rule">
+<b>区分规则（现网已实现）：</b><br>
+1. 颜色：倒数日 = 强调色蓝紫，正数日 = 青绿，今天 = 橙金。<br>
+2. 标签：卡片右侧显示「还剩 / 已过 / 今天」。<br>
+3. 文案：倒数日「距离 X 还有 N 天」，正数日「已 X 第 N 天」。<br>
+4. 排序：两类按 sortOrder 统一排在一张列表里，拖动排序对两者都生效。<br>
+5. 农历、分类、隐私遮蔽等字段两类通用，无需分开发生逻辑。
+</div>
+</div>
+
+<div class="grid" id="grid">
+
+<div class="item" data-cat="list">
+<div class="src">当前样式</div>
+<div class="name">横向列表 · 图标 + 标题 + 数字</div>
+<div class="card"><div class="c1row">
+<div class="c1ico" style="background:rgba(79,107,237,.18);color:#8FA4FF">念</div>
+<div><div class="c1t">结婚纪念日</div><div class="c1s">2027年3月30日 · 纪念日</div></div>
+<div class="c1n" style="color:#8FA4FF">128</div>
+</div></div>
+<div class="desc">信息密度最高，一行一个事件，适合长列表。数字不够突出。</div>
+</div>
+
+<div class="item" data-cat="list">
+<div class="src">萤 ying · 事件卡片</div>
+<div class="name">头像 + 大号天数 + 分类点</div>
+<div class="card"><div class="c2top">
+<div class="c2avatar" style="background:rgba(124,143,232,.2)">👰</div>
+<span>纪念日 · 每年重复</span><span style="margin-left:auto">•••</span>
+</div>
+<div class="c2big"><span class="c2num" style="color:#B9C6FF">128</span><span class="c2unit">天 · 2027/03/30</span></div>
+<div style="font-size:13px;margin-top:8px">结婚纪念日</div>
+</div>
+<div class="desc">自定义头像/Emoji 当事件主视觉，天数做第二主角，右上角滑动菜单。支持进度环、单位文案自定义。</div>
+</div>
+
+<div class="item" data-cat="list">
+<div class="src">CountDownList · 语义色</div>
+<div class="name">状态色数字 + 描述行</div>
+<div class="card"><div class="c6row">
+<div><div style="font-size:15px;font-weight:600">距离考试</div><div style="font-size:12px;color:#93a0b8;margin-top:3px">2026-12-20 · 工作</div></div>
+<div style="text-align:right"><div class="c6num">28</div><div style="font-size:11px;color:#93a0b8">天</div></div>
+</div></div>
+<div class="desc">运行/暂停/警告/完成用不同语义色，数字用等宽字体。适合倒数日与正数日状态区分。</div>
+</div>
+
+<div class="item" data-cat="hero">
+<div class="src">InNote · 卡片模式</div>
+<div class="name">渐变氛围卡 + 底部文案</div>
+<div class="card c3">
+<span class="c3tag">纪念日</span>
+<div class="c3title">结婚纪念日</div>
+<div class="c3num">128 天</div>
+<div style="font-size:12px;color:rgba(255,255,255,.85);margin-top:8px">2027年3月30日 · 还有 4 个月</div>
+<div class="c3foot">把期待，过成日常。</div>
+</div>
+<div class="desc">每个事件一张独立壁纸卡，可换背景图，底部温柔文案。氛围感最强，但一屏只能看到 1-2 个事件。</div>
+</div>
+
+<div class="item" data-cat="hero">
+<div class="src">Days Until · Material 3</div>
+<div class="name">描边卡 + 数字居中</div>
+<div class="card c6"><div style="text-align:center">
+<div style="font-size:12px;color:#93a0b8;letter-spacing:1px">距离重要日子</div>
+<div class="c6num" style="font-size:52px;margin-top:6px">128</div>
+<div style="font-size:13px;color:#93a0b8">天 · 结婚纪念日</div>
+<div style="font-size:11.5px;color:#66718a;margin-top:10px">2027年3月30日 周六</div>
+</div></div>
+<div class="desc">去掉阴影改用描边，Material 3 干净风格，数字绝对居中。适合首页 Hero 卡，不太适合密集列表。</div>
+</div>
+
+<div class="item" data-cat="special">
+<div class="src">萤 ying · 进度环</div>
+<div class="name">环形进度 + 天数</div>
+<div class="card"><div class="c4">
+<svg width="80" height="80" viewBox="0 0 80 80">
+<circle cx="40" cy="40" r="32" fill="none" stroke="#2b3446" stroke-width="7"/>
+<circle cx="40" cy="40" r="32" fill="none" stroke="#8FA4FF" stroke-width="7" stroke-dasharray="140 201" stroke-linecap="round" transform="rotate(-90 40 40)"/>
+<text x="40" y="46" text-anchor="middle" font-size="19" font-weight="700" fill="#eaf0ff">128</text>
+</svg>
+<div><div style="font-size:15px;font-weight:600">结婚纪念日</div><div style="font-size:12px;color:#93a0b8;margin-top:5px">2027年3月30日</div><div style="font-size:12px;color:#8FA4FF;margin-top:5px">还剩 128 天</div></div>
+</div></div>
+<div class="desc">进度环把"时间流逝"具象化，可表示一年进度或倒计时比例。需要用户理解环的含义。</div>
+</div>
+
+<div class="item" data-cat="special">
+<div class="src">CountDownList · 翻页时钟</div>
+<div class="name">FlipClock 翻页数字</div>
+<div class="card c5">
+<div class="c5label">DAYS TO GO</div>
+<div class="c5digits"><div class="flip">1</div><div class="flip">2</div><div class="flip">8</div></div>
+<div style="font-size:12px;color:#93a0b8;margin-top:12px">结婚纪念日 · 2027/03/30</div>
+</div>
+<div class="desc">机场翻页牌风格，视觉冲击力强，适合特殊日子置顶展示。数字占位大，列表里不实用。</div>
+</div>
+
+<div class="item" data-cat="special">
+<div class="src">Birthday Reminder · 分组配色</div>
+<div class="name">随机配色卡 + 分组</div>
+<div class="card c8"><div style="display:flex;align-items:center;gap:14px">
+<div class="c8num">06</div>
+<div><div class="c7title">妈妈生日</div><div class="c7meta">11月29日 · 农历十月廿五</div></div>
+<div style="margin-left:auto;font-size:11px;color:#6BD8C8">即将</div>
+</div></div>
+<div class="desc">按"今天/本周/即将"分组，每张卡随机配色区分事件。一眼看出紧迫度，颜色多了可能显乱。</div>
+</div>
+
+</div>
+<p class="hint">说明：以上均为静态效果示意，按本 App 深色主题重绘。GitHub 项目仅作设计参考，未复制其代码或素材。当前源码与线上版本未做任何改动。</p>
+</div>
+<script>
+document.querySelectorAll('#bar button').forEach(function(b){
+  b.onclick=function(){
+    document.querySelectorAll('#bar button').forEach(function(x){x.classList.remove('on')});
+    b.classList.add('on');
+    var v=b.dataset.v;
+    document.querySelectorAll('#grid .item').forEach(function(it){
+      it.style.display=(v==='all'||it.dataset.cat===v)?'block':'none';
+    });
+  };
+});
+</script>
+</body>
+</html>

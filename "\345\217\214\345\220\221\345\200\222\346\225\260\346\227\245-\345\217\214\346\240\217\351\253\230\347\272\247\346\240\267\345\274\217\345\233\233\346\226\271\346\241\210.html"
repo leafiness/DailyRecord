@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>双向倒数日 · 双栏高级样式四方案</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-font-smoothing:antialiased}
+html[data-theme="dark"]{
+  --page:#070910;--text:#EEF2FA;--sub:#8B97AE;--dim:#5a657c;--stroke:rgba(255,255,255,.08);
+  --bg:#0b0f18;--bar:rgba(12,17,27,.96);--accent:#7C91F5;
+  --p:#79DBC8;--pd:#2f8d7e;--f:#A9B9FF;--fd:#5a70c9;--t:#F2C878;
+}
+html[data-theme="light"]{
+  --page:#e4e9f1;--text:#1a2233;--sub:#6B7891;--dim:#96a1b5;--stroke:rgba(30,45,80,.1);
+  --bg:#eff3f9;--bar:rgba(255,255,255,.96);--accent:#4f6bed;
+  --p:#0f8f7e;--pd:#1a7d70;--f:#3b4fb8;--fd:#2a3a8e;--t:#b87a17;
+}
+body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;background:var(--page);color:var(--text);padding:26px 18px 50px;line-height:1.45}
+.wrap{max-width:1180px;margin:0 auto}
+h1{font-size:21px;font-weight:700}
+.sub{font-size:12px;color:var(--sub);margin-top:5px;max-width:880px}
+.bar{display:flex;gap:10px;align-items:center;margin:12px 0 24px}
+.bar button{background:rgba(127,140,170,.13);border:1px solid var(--stroke);color:var(--sub);padding:7px 13px;border-radius:8px;font-size:12px;cursor:pointer}
+.bar .tip{font-size:11px;color:var(--dim)}
+.grid{display:flex;flex-wrap:wrap;gap:28px;justify-content:center;align-items:flex-start}
+.unit{display:flex;flex-direction:column;align-items:center;gap:10px}
+.ulabel{font-size:14px;font-weight:700;color:var(--text)}
+.ulabel span{color:var(--accent)}
+.udesc{font-size:11px;color:var(--sub);text-align:center;max-width:330px;line-height:1.6}
+
+.phone{width:344px;height:700px;border-radius:44px;padding:9px;position:relative;
+  background:linear-gradient(160deg,#333a4d,#0c1018);box-shadow:0 24px 60px rgba(0,0,0,.5),inset 0 0 0 2px #000}
+html[data-theme="light"] .phone{background:linear-gradient(160deg,#cdd6e6,#98a6bd)}
+.screen{width:100%;height:100%;border-radius:36px;overflow:hidden;display:flex;flex-direction:column;background:var(--bg);position:relative}
+.status{height:40px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 24px;font-size:12.5px;color:var(--text);font-weight:600;z-index:3}
+.status .ic{font-size:11px;color:var(--sub)}
+.appbar{height:52px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 18px;z-index:3}
+.appbar b{font-size:20px;font-weight:700;color:var(--text)}
+.appbar .ab{width:32px;height:32px;border-radius:11px;background:rgba(127,140,170,.14);display:flex;align-items:center;justify-content:center;font-size:16px;color:var(--sub)}
+.appbar .ab.add{background:var(--accent);color:#fff}
+.list{flex:1;overflow:hidden;padding:6px 15px 14px;z-index:3;display:flex;flex-direction:column}
+
+.ttl{font-size:13.5px;font-weight:650;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.st{font-size:9.5px;color:var(--sub);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.PC{color:var(--p)} .FC{color:var(--f)} .TC{color:var(--t)}
+.vn{font-variant-numeric:tabular-nums}
+
+/* ========== ① 编辑部风：杂志排版 + 衬线大数字 ========== */
+.ed{padding:13px 2px 14px;border-bottom:1px solid var(--stroke)}
+.ed .head{display:flex;align-items:center;gap:8px}
+.ed .head .mk{width:22px;height:22px;border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:12px;flex-shrink:0}
+.ed .nums{display:flex;gap:0;margin-top:11px;padding-left:30px}
+.ed .cell{flex:1}
+.ed .cell .v{font-family:Georgia,"Songti SC",serif;font-size:33px;font-weight:400;letter-spacing:-1px;line-height:1}
+.ed .cell .cap{font-size:8px;color:var(--dim);letter-spacing:1.5px;text-transform:uppercase;margin-top:5px}
+.ed .cell + .cell{border-left:1px solid var(--stroke);padding-left:16px}
+.ed .one .v{font-size:33px}
+
+/* ========== ② 色块风：数字压在柔和色块上 ========== */
+.bk{display:flex;gap:9px;margin-bottom:10px;height:90px}
+.bk .info{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;padding:4px 0}
+.bk .info .emo{font-size:19px;margin-bottom:7px}
+.bk .blocks{display:flex;gap:6px;flex-shrink:0}
+.bk .blk{width:66px;border-radius:14px;padding:12px 8px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.bk .blk.past{background:linear-gradient(160deg,rgba(63,185,168,.28),rgba(63,185,168,.12));border:1px solid rgba(63,185,168,.28)}
+.bk .blk.fut{background:linear-gradient(160deg,rgba(108,134,245,.3),rgba(108,134,245,.12));border:1px solid rgba(108,134,245,.3)}
+.bk .blk.tdy{background:linear-gradient(160deg,rgba(224,160,62,.3),rgba(224,160,62,.12));border:1px solid rgba(224,160,62,.3)}
+.bk .blk .v{font-size:22px;font-weight:800;line-height:1}
+.bk .blk .v.sm{font-size:14px}
+.bk .blk .cap{font-size:8px;color:var(--sub);margin-top:5px}
+
+/* ========== ③ 微进度风：双栏数字 + 下方迷你进度线 ========== */
+.mp{border-radius:15px;padding:12px 13px;background:rgba(255,255,255,.035);border:1px solid var(--stroke);margin-bottom:10px}
+html[data-theme="light"] .mp{background:#fff;border-color:var(--stroke)}
+.mp .top{display:flex;align-items:center;gap:9px}
+.mp .ico{width:34px;height:34px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:15px;flex-shrink:0}
+.mp .meta{flex:1;min-width:0}
+.mp .cols{display:flex;gap:14px;margin-top:12px}
+.mp .col{flex:1}
+.mp .col .v{font-size:21px;font-weight:750;line-height:1}
+.mp .col .cap{font-size:8px;color:var(--sub);margin-top:3px}
+.mp .track{height:3px;border-radius:3px;background:rgba(127,140,170,.18);margin-top:7px;overflow:hidden}
+.mp .track i{display:block;height:100%;border-radius:3px}
+.mp .track.past i{background:linear-gradient(90deg,var(--pd),var(--p))}
+.mp .track.fut i{background:linear-gradient(90deg,var(--f),var(--fd))}
+
+/* ========== ④ 新拟态浮雕风：柔和凸起 + 内凹数字槽 ========== */
+html[data-theme="dark"] .nm-bg{background:#141a26}
+html[data-theme="light"] .nm-bg{background:#e4e9f2}
+.nm{border-radius:16px;padding:12px 13px;margin-bottom:12px;
+  background:#141a26;box-shadow:6px 6px 14px rgba(0,0,0,.4),-6px -6px 14px rgba(255,255,255,.035)}
+html[data-theme="light"] .nm{background:#e4e9f2;box-shadow:6px 6px 14px rgba(163,177,198,.55),-6px -6px 14px rgba(255,255,255,.9)}
+.nm .top{display:flex;align-items:center;gap:9px}
+.nm .ico{width:34px;height:34px;border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:15px;flex-shrink:0;
+  box-shadow:inset 2px 2px 5px rgba(0,0,0,.3),inset -2px -2px 5px rgba(255,255,255,.04)}
+html[data-theme="light"] .nm .ico{box-shadow:inset 2px 2px 5px rgba(163,177,198,.6),inset -2px -2px 5px rgba(255,255,255,.9)}
+.nm .meta{flex:1;min-width:0}
+.nm .slots{display:flex;gap:9px;margin-top:11px}
+.nm .slot{flex:1;border-radius:10px;padding:7px 9px;text-align:center;
+  box-shadow:inset 3px 3px 6px rgba(0,0,0,.35),inset -3px -3px 6px rgba(255,255,255,.035)}
+html[data-theme="light"] .nm .slot{box-shadow:inset 3px 3px 6px rgba(163,177,198,.6),inset -3px -3px 6px rgba(255,255,255,.9)}
+.nm .slot .v{font-size:19px;font-weight:700;line-height:1}
+.nm .slot .cap{font-size:8px;color:var(--sub);margin-top:4px}
+
+.tabbar{height:60px;flex:none;display:flex;align-items:center;justify-content:space-around;border-top:1px solid var(--stroke);background:var(--bar);z-index:3}
+.tab{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:48px}
+.tab i{font-size:18px;font-style:normal;color:var(--sub);line-height:1}
+.tab span{font-size:10px;color:var(--sub)}
+.tab.on i,.tab.on span{color:var(--accent);font-weight:700}
+.foot{font-size:11px;color:var(--dim);margin-top:26px;line-height:1.8;max-width:880px;text-align:center}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>双向倒数日 · 双栏高级样式四方案</h1>
+  <p class="sub">这次不堆装饰，改从「排版气质」入手：4 种完全不同风格——编辑部杂志、柔和色块、微进度指示、新拟态浮雕。全部保留双栏并列结构（单向自动收起一栏），真机 1:1 展示，深浅主题可切。</p>
+  <div class="bar">
+    <button id="themeBtn">切换到浅色</button>
+    <span class="tip">青绿=已过　蓝紫=还有　橙金=今天</span>
+  </div>
+  <div class="grid" id="grid"></div>
+  <p class="foot">①编辑部风（衬线大数字+细线分隔，最文艺）· ②色块风（数字压在柔和色块上，最醒目）· ③微进度风（双栏数字+迷你进度线，信息最丰富）· ④新拟态浮雕（凸起卡片+内凹数字槽，最独特）。数据一致，仅视觉不同。仅设计稿，未改源码。</p>
+</div>
+<script>
+var items=[
+  {emoji:'💍',title:'结婚纪念日',st:'每年重复 · 3月30日',past:2502,future:128,t:'bi'},
+  {emoji:'❤️',title:'在一起的日子',st:'每月12日 · 双向正数',past:1286,future:19,t:'bi'},
+  {emoji:'🎓',title:'大学毕业',st:'2006年7月5日 · 不重复',past:7364,future:null,t:'po'},
+  {emoji:'🎂',title:'妈妈生日',st:'农历十月廿五 · 每年重复',past:null,future:5,t:'co'},
+  {emoji:'📝',title:'期末考试',st:'就是今天 · 11月24日',past:null,future:0,t:'td'}
+];
+function fmt(n){return (n===null||n===undefined)?'':n.toLocaleString('zh-CN')}
+function today(it){return it.future===0}
+function hp(it){return it.past!==null&&it.past!==undefined}
+function hf(it){return it.future!==null&&it.future!==undefined}
+function pc(it){return today(it)?'TC':(it.t==='po'?'PC':'FC')}
+function vc(it){return today(it)?'今天':fmt(it.future)}
+
+/* ① 编辑部风 */
+function A(){return items.map(function(it){
+  var p=hp(it)?'<div class="cell"><div class="v PC vn">'+fmt(it.past)+'</div><div class="cap">已过 · days</div></div>':'';
+  var f=(hf(it)||today(it))?'<div class="cell"><div class="v '+pc(it)+' vn">'+vc(it)+'</div><div class="cap">'+(today(it)?'就是今天':'还有 · days')+'</div></div>':'';
+  return '<div class="ed"><div class="head"><div class="mk" style="background:rgba(127,140,170,.13)">'+it.emoji+'</div><div><div class="ttl">'+it.title+'</div><div class="st">'+it.st+'</div></div></div><div class="nums">'+p+f+'</div></div>';
+}).join('')}
+
+/* ② 色块风 */
+function B(){return items.map(function(it){
+  var b='';
+  if(hp(it)) b+='<div class="blk past"><div class="v PC vn">'+fmt(it.past)+'</div><div class="cap">已过天</div></div>';
+  if(hf(it)||today(it)) b+='<div class="blk '+(today(it)?'tdy':'fut')+'"><div class="v '+(today(it)?'TC':'FC')+' vn'+(today(it)?' sm':'')+'">'+vc(it)+'</div><div class="cap">'+(today(it)?'今天':'还有天')+'</div></div>';
+  return '<div class="bk"><div class="info"><div class="emo">'+it.emoji+'</div><div class="ttl">'+it.title+'</div><div class="st">'+it.st+'</div></div><div class="blocks">'+b+'</div></div>';
+}).join('')}
+
+/* ③ 微进度风 */
+function C(){return items.map(function(it){
+  var cols='';
+  if(hp(it)) cols+='<div class="col"><div class="v PC vn">'+fmt(it.past)+'</div><div class="cap">已过天</div><div class="track past"><i style="width:100%"></i></div></div>';
+  if(hf(it)||today(it)){
+    var pct=today(it)?100:(hp(it)?Math.round(it.future/(it.past+it.future)*100):72);
+    cols+='<div class="col"><div class="v '+pc(it)+' vn">'+vc(it)+'</div><div class="cap">'+(today(it)?'就是今天':'还有天')+'</div><div class="track fut"><i style="width:'+pct+'%"></i></div></div>';
+  }
+  return '<div class="mp"><div class="top"><div class="ico" style="background:rgba(127,140,170,.13)">'+it.emoji+'</div><div class="meta"><div class="ttl">'+it.title+'</div><div class="st">'+it.st+'</div></div></div><div class="cols">'+cols+'</div></div>';
+}).join('')}
+
+/* ④ 新拟态浮雕 */
+function D(){return items.map(function(it){
+  var s='';
+  if(hp(it)) s+='<div class="slot"><div class="v PC vn">'+fmt(it.past)+'</div><div class="cap">已过天</div></div>';
+  if(hf(it)||today(it)) s+='<div class="slot"><div class="v '+pc(it)+' vn'+(today(it)?'':'')+'">'+vc(it)+'</div><div class="cap">'+(today(it)?'今天':'还有天')+'</div></div>';
+  return '<div class="nm"><div class="top"><div class="ico">'+it.emoji+'</div><div class="meta"><div class="ttl">'+it.title+'</div><div class="st">'+it.st+'</div></div></div><div class="slots">'+s+'</div></div>';
+}).join('')}
+
+var schemes=[
+  {n:'① 编辑部风',d:'衬线大数字 + 细线分隔 + 大字距小标签，文艺克制',r:A},
+  {n:'② 色块风',d:'两栏数字压在柔和色块上，醒目且有层次',r:B},
+  {n:'③ 微进度风',d:'双栏数字下方各带迷你进度线，信息量最大',r:C},
+  {n:'④ 新拟态浮雕',d:'凸起卡片 + 内凹数字槽，立体触感，风格独特',r:D}
+];
+function shell(inner){return '<div class="phone"><div class="screen">'+
+ '<div class="status"><span>20:52</span><span class="ic">▮▮▮ ◔ ▰</span></div>'+
+ '<div class="appbar"><b>倒数日</b><div class="ab">＋</div></div>'+
+ '<div class="list">'+inner+'</div>'+
+ '<div class="tabbar"><div class="tab"><i>⌂</i><span>首页</span></div><div class="tab on"><i>◷</i><span>倒数日</span></div><div class="tab"><i>✎</i><span>记录</span></div><div class="tab"><i>☺</i><span>我的</span></div></div>'+
+ '</div></div>'}
+var grid=document.getElementById('grid');
+schemes.forEach(function(s){
+  var el=document.createElement('div');el.className='unit';
+  el.innerHTML='<div class="ulabel"><span>'+s.n+'</span></div><div class="udesc">'+s.d+'</div>'+shell(s.r());
+  grid.appendChild(el);
+});
+document.getElementById('themeBtn').onclick=function(){
+  var c=document.documentElement.dataset.theme;
+  document.documentElement.dataset.theme=c==='dark'?'light':'dark';
+  this.textContent=c==='dark'?'切换到深色':'切换到浅色';
+};
+</script>
+</body>
+</html>

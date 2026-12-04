@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>双向倒数日 · 单向双向融合统一方案</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-font-smoothing:antialiased}
+html[data-theme="dark"]{
+  --page:#080b12;--panel:#121826;--card:#1b2433;--card2:#253049;
+  --text:#EDF1FB;--sub:#93A0B8;--dim:#68748c;--stroke:rgba(255,255,255,.12);--stroke2:rgba(255,255,255,.07);
+  --past:#5FD9C4;--pastS:rgba(63,185,168,.16);--future:#9FB4FF;--futureS:rgba(79,107,237,.18);
+  --today:#F5C46B;--todayS:rgba(240,190,103,.16);
+  --accent:#6C86F5;--bg:#0e1420;--bar:rgba(20,27,40,.96);--chip:#1d2637;
+}
+html[data-theme="light"]{
+  --page:#e9edf5;--panel:#fff;--card:#f4f7fc;--card2:#e8edf7;
+  --text:#1e2638;--sub:#6E7A93;--dim:#98a3b8;--stroke:rgba(30,45,80,.12);--stroke2:rgba(30,45,80,.07);
+  --past:#0f8f7e;--pastS:rgba(63,185,168,.14);--future:#4159c9;--futureS:rgba(79,107,237,.11);
+  --today:#c07f14;--todayS:rgba(240,190,103,.16);
+  --accent:#4f6bed;--bg:#f2f5fb;--bar:rgba(255,255,255,.96);--chip:#e8edf8;
+}
+body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;background:var(--page);color:var(--text);padding:16px 16px 30px;line-height:1.45}
+.wrap{max-width:1000px;margin:0 auto}
+h1{font-size:19px;font-weight:700;letter-spacing:.3px}
+.sub{font-size:11.5px;color:var(--sub);margin-top:4px;max-width:860px}
+.bar{display:flex;gap:10px;align-items:center;margin:10px 0 14px;flex-wrap:wrap}
+.bar button{background:var(--chip);border:1px solid var(--stroke);color:var(--sub);padding:6px 12px;border-radius:8px;font-size:11.5px;cursor:pointer}
+.bar .tip{font-size:10.5px;color:var(--dim)}
+.panel{background:var(--panel);border:1px solid var(--stroke);border-radius:14px;padding:14px 16px;margin-bottom:16px}
+.panel h2{font-size:13.5px;margin-bottom:8px}
+.panel p{font-size:11px;color:var(--sub);line-height:1.8}
+.rule{width:100%;border-collapse:collapse;font-size:10.5px;margin-top:10px}
+.rule th,.rule td{padding:6px 8px;text-align:left;border-bottom:1px solid var(--stroke2)}
+.rule th{color:var(--dim);font-weight:600;font-size:10px}
+.rule td:first-child{font-weight:600;color:var(--text);white-space:nowrap}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;justify-items:center}
+@media(max-width:560px){.grid{grid-template-columns:1fr}}
+.unit{display:flex;flex-direction:column;align-items:center;gap:7px}
+.ulabel{font-size:13px;font-weight:700;color:var(--text);text-align:center}
+.ulabel span{color:var(--accent)}
+.udesc{font-size:10.5px;color:var(--dim);text-align:center;max-width:340px}
+
+.mini{width:210px;height:426px;overflow:hidden;flex-shrink:0;border-radius:22px}
+.phone{width:344px;height:690px;border-radius:38px;padding:8px;position:relative;transform:scale(.61);transform-origin:top left;
+  background:linear-gradient(160deg,#2b3141,#0d1119);box-shadow:0 14px 34px rgba(0,0,0,.45),inset 0 0 0 2px #000}
+html[data-theme="light"] .phone{background:linear-gradient(160deg,#c9d2e2,#9aa7bd)}
+.screen{width:100%;height:100%;border-radius:31px;overflow:hidden;display:flex;flex-direction:column;background:var(--bg)}
+.status{height:36px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 20px;font-size:11.5px;color:var(--text);font-weight:600}
+.status .ic{font-size:10px;color:var(--sub)}
+.appbar{height:48px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 15px;border-bottom:1px solid var(--stroke2)}
+.appbar b{font-size:18px;font-weight:700;color:var(--text)}
+.appbar .acts{display:flex;gap:8px}
+.appbar .ab{width:29px;height:29px;border-radius:9px;background:rgba(127,140,170,.14);border:1px solid var(--stroke);display:flex;align-items:center;justify-content:center;font-size:15px;color:var(--sub)}
+.appbar .ab.add{background:var(--accent);color:#fff;border-color:var(--accent)}
+.list{flex:1;overflow:hidden;padding:11px 12px}
+.emo{font-size:15px}
+.ttl{font-size:13px;font-weight:600;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.st{font-size:9.5px;color:var(--sub);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.p{color:var(--past)} .f{color:var(--future)} .t{color:var(--today)}
+.num{font-variant-numeric:tabular-nums;font-weight:800;line-height:1}
+.k{font-size:9px;color:var(--sub)}
+
+/* A 主辅位 */
+.A{background:var(--card);border:1px solid var(--stroke2);border-radius:14px;padding:11px 12px;margin-bottom:8px;display:flex;align-items:center;gap:9px}
+.A .meta{flex:1;min-width:0}
+.A .right{text-align:right;flex-shrink:0}
+.A .right .big{font-size:26px}
+.A .right .big small{font-size:11px;font-weight:600;margin-left:2px}
+.A .right .aux{font-size:9.5px;color:var(--sub);margin-top:4px;white-space:nowrap}
+
+/* B 双槽恒定 */
+.B{background:var(--card);border:1px solid var(--stroke2);border-radius:14px;padding:11px 12px;margin-bottom:8px}
+.B .bt{display:flex;align-items:center;gap:6px}
+.B .slots{display:flex;gap:8px;margin-top:10px}
+.B .slot{flex:1;background:var(--card2);border-radius:10px;padding:7px 8px;text-align:center}
+.B .slot.off{opacity:.32}
+.B .slot .v{font-size:18px}
+.B .slot .k{font-size:8.5px;margin-top:2px}
+
+/* C 语义色带 */
+.C{background:var(--card);border:1px solid var(--stroke2);border-radius:14px;padding:0;margin-bottom:8px;overflow:hidden}
+.C .band{height:4px}
+.C .inner{padding:10px 12px;display:flex;align-items:center;gap:9px}
+.C .inner .right{text-align:right;flex-shrink:0}
+.C .inner .big{font-size:23px}
+.C .inner .big small{font-size:10px;font-weight:600;margin-left:2px}
+.C .inner .aux{font-size:9px;color:var(--sub);margin-top:3px;white-space:nowrap}
+
+/* D 文案流 */
+.D{background:var(--card);border:1px solid var(--stroke2);border-radius:14px;padding:11px 12px;margin-bottom:8px}
+.D .row{display:flex;align-items:center;gap:6px}
+.D .line{font-size:11px;color:var(--sub);margin-top:7px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.D .line b{font-size:13px;font-weight:800;font-variant-numeric:tabular-nums}
+.D .sep{margin:0 4px;color:var(--dim)}
+
+.tabbar{height:55px;flex:none;display:flex;align-items:center;justify-content:space-around;border-top:1px solid var(--stroke2);background:var(--bar)}
+.tab{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:48px}
+.tab i{font-size:17px;font-style:normal;color:var(--sub);line-height:1}
+.tab span{font-size:9.5px;color:var(--sub)}
+.tab.on i,.tab.on span{color:var(--accent);font-weight:700}
+.foot{font-size:10.5px;color:var(--dim);margin-top:16px;line-height:1.7}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>双向倒数日 · 单向 / 双向融合统一</h1>
+  <p class="sub">核心命题：一套组件同时容纳四种 displayType（双向正数 / 双向倒数 / 单向正数 / 单向倒数），不各做一套。方法是「主辅位固定 + 语义色恒定」——数字位置永远不变，颜色含义永远不变，类型只决定填什么。</p>
+
+  <div class="panel">
+    <h2>统一模型：主位（大）+ 辅位（小），颜色语义恒定</h2>
+    <p>青绿恒＝已过，蓝紫恒＝还有，橙金恒＝今天。<b>单向时辅位不空着</b>，用「日期 / 类别」补位，避免结构塌陷，信息也不浪费。</p>
+    <table class="rule">
+      <thead><tr><th>displayType</th><th>主位（大数字）</th><th>辅位（小字）</th><th>主色</th></tr></thead>
+      <tbody>
+        <tr><td>双向倒数</td><td>还有 N 天</td><td>已过 M 天</td><td><span class="f">蓝紫</span></td></tr>
+        <tr><td>双向正数</td><td>已过 N 天</td><td>还有 M 天</td><td><span class="p">青绿</span></td></tr>
+        <tr><td>单向正数</td><td>已过 N 天</td><td>起始 / 目标日期（补位）</td><td><span class="p">青绿</span></td></tr>
+        <tr><td>单向倒数</td><td>还有 N 天</td><td>目标日期（补位）</td><td><span class="f">蓝紫</span></td></tr>
+        <tr><td>就是今天</td><td>今天 / D-DAY</td><td>当天日期</td><td><span class="t">橙金</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="bar">
+    <button id="themeBtn">切换到浅色</button>
+    <span class="tip">每台手机都含全部 5 种状态，看同一套组件怎么适配</span>
+  </div>
+  <div class="grid" id="grid"></div>
+  <p class="foot">四种融合方式：A 主辅位（推荐，单向用日期补位）· B 双槽恒定（缺槽弱化占位）· C 语义色带（顶部色带表类型）· D 文案流（一句话模板，单向自动缩成一段）。样例：结婚纪念日(双向倒数)、在一起的日子(双向正数)、大学毕业(单向正数)、妈妈生日(单向倒数)、期末考试(今天)。仅设计稿，未改源码。</p>
+</div>
+<script>
+var items=[
+  {emoji:'💍',title:'结婚纪念日',st:'每年 · 3月30日',past:2502,future:128,aux:'2027.03.30'},
+  {emoji:'❤️',title:'在一起的日子',st:'每月 12 日',past:1286,future:19,aux:'每月12日'},
+  {emoji:'🎓',title:'大学毕业',st:'2006年7月5日',past:7364,future:null,aux:'始于 2006.07.05'},
+  {emoji:'🎂',title:'妈妈生日',st:'农历 · 每年',past:null,future:5,aux:'农历十月廿五'},
+  {emoji:'📝',title:'期末考试',st:'11月24日 · 今天',past:null,future:0,aux:'11月24日'}
+];
+function fmt(n){return (n===null||n===undefined)?'':n.toLocaleString('zh-CN')}
+function today(it){return it.future===0}
+function hp(it){return it.past!==null&&it.past!==undefined}
+function hf(it){return it.future!==null&&it.future!==undefined}
+function mainVal(it){ if(today(it))return '今天'; if(hf(it))return fmt(it.future); return fmt(it.past); }
+function mainCls(it){ return today(it)?'t':(hf(it)?'f':'p'); }
+function auxText(it){
+  if(today(it)) return it.aux;
+  if(hp(it)&&hf(it)) return '已过 '+fmt(it.past)+' 天';
+  return it.aux;
+}
+
+/* A 主辅位（推荐） */
+function sA(){return items.map(function(it){
+  return '<div class="A"><span class="emo">'+it.emoji+'</span><div class="meta"><div class="ttl">'+it.title+'</div><div class="st">'+it.st+'</div></div>'+
+   '<div class="right"><div class="big '+mainCls(it)+'">'+mainVal(it)+'<small>天</small></div><div class="aux">'+auxText(it)+'</div></div></div>';
+}).join('')}
+
+/* B 双槽恒定 */
+function sB(){return items.map(function(it){
+  var pv=hp(it)?fmt(it.past):'—', fv=today(it)?'今天':(hf(it)?fmt(it.future):'—');
+  var pc=hp(it)?'p':'', fc=(today(it)?'t':(hf(it)?'f':''));
+  var poff=hp(it)?'':'off', foff=(hf(it)?'':'off');
+  return '<div class="B"><div class="bt"><span class="emo">'+it.emoji+'</span><div><div class="ttl">'+it.title+'</div><div class="st">'+it.st+'</div></div></div>'+
+   '<div class="slots"><div class="slot '+poff+'"><div class="v '+pc+'">'+pv+'</div><div class="k">已过</div></div>'+
+   '<div class="slot '+foff+'"><div class="v '+fc+'">'+fv+'</div><div class="k">还有</div></div></div></div>';
+}).join('')}
+
+/* C 语义色带 */
+function sC(){return items.map(function(it){
+  var band=today(it)?'var(--today)':(hp(it)&&hf(it)?'linear-gradient(90deg,var(--past),var(--future))':(hf(it)?'var(--future)':'var(--past)'));
+  return '<div class="C"><div class="band" style="background:'+band+'"></div><div class="inner"><span class="emo">'+it.emoji+'</span>'+
+   '<div class="meta" style="flex:1;min-width:0"><div class="ttl">'+it.title+'</div><div class="st">'+it.st+'</div></div>'+
+   '<div class="right"><div class="big '+mainCls(it)+'">'+mainVal(it)+'<small>天</small></div><div class="aux">'+auxText(it)+'</div></div></div></div>';
+}).join('')}
+
+/* D 文案流 */
+function sD(){return items.map(function(it){
+  var line;
+  if(today(it)) line='<b class="t">就是今天</b>';
+  else if(hp(it)&&hf(it)) line='已过 <b class="p">'+fmt(it.past)+'</b> 天<span class="sep">·</span>还有 <b class="f">'+fmt(it.future)+'</b> 天';
+  else if(hp(it)) line='已经 <b class="p">'+fmt(it.past)+'</b> 天';
+  else line='还有 <b class="f">'+fmt(it.future)+'</b> 天';
+  return '<div class="D"><div class="row"><span class="emo">'+it.emoji+'</span><div><div class="ttl">'+it.title+'</div><div class="st">'+it.st+'</div></div></div><div class="line">'+line+'</div></div>';
+}).join('')}
+
+var schemes=[
+  {n:'A 主辅位 · 推荐',src:'单向用日期补辅位，主数字位置恒定',r:sA},
+  {n:'B 双槽恒定',src:'左右槽位固定，单向缺槽淡化占位',r:sB},
+  {n:'C 语义色带',src:'顶部色带表类型：渐变=双向、单色=单向',r:sC},
+  {n:'D 文案流',src:'同一句话模板，单向自动缩成一段',r:sD}
+];
+function shell(inner){return '<div class="mini"><div class="phone"><div class="screen">'+
+ '<div class="status"><span>20:52</span><span class="ic">▮▮▮ ◔ ▰</span></div>'+
+ '<div class="appbar"><b>倒数日</b><div class="acts"><div class="ab">⋯</div><div class="ab add">＋</div></div></div>'+
+ '<div class="list">'+inner+'</div>'+
+ '<div class="tabbar"><div class="tab"><i>⌂</i><span>首页</span></div><div class="tab on"><i>◷</i><span>倒数日</span></div><div class="tab"><i>✎</i><span>记录</span></div><div class="tab"><i>☺</i><span>我的</span></div></div>'+
+ '</div></div></div>'}
+var grid=document.getElementById('grid');
+schemes.forEach(function(s){
+  var el=document.createElement('div'); el.className='unit';
+  el.innerHTML='<div class="ulabel"><span>'+s.n+'</span></div><div class="udesc">'+s.src+'</div>'+shell(s.r());
+  grid.appendChild(el);
+});
+document.getElementById('themeBtn').onclick=function(){
+  var c=document.documentElement.dataset.theme;
+  document.documentElement.dataset.theme=c==='dark'?'light':'dark';
+  this.textContent=c==='dark'?'切换到深色':'切换到浅色';
+};
+</script>
+</body>
+</html>

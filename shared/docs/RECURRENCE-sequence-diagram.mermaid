@@ -1,0 +1,53 @@
+sequenceDiagram
+    actor U as 用户
+    participant F as CountdownFormScreen
+    participant VM as AppViewModel
+    participant E as RecurrenceEngine
+    participant L as LunarUtils
+    participant DB as CountdownDao/Room
+    participant LS as CountdownListScreen
+    participant N as Notifier
+
+    Note over VM,E,DB: 冷启动 / DB 迁移 v7→v8
+    VM->>DB: AppDatabase.get() 触发 MIGRATION_7_8 (7 ALTER + 2 UPDATE)
+    VM->>VM: 启动 today 每分钟 tick（内存刷新，不写库）
+
+    Note over U,F,DB: 新建/编辑（含农历 + 每N月 + COUNT + SKIP）
+    U->>F: 选农历日期/单位=N/终止=COUNT/落点=SKIP
+    F->>E: previewNextDates(rule, 3, today) 预览下次
+    E->>L: 农历月序/换算
+    L-->>E: 公历候选日
+    E-->>F: 下次 3 次公历日
+    F->>VM: saveCountdown(... originDate, repeatUnit, repeatInterval, endType, endCount, endDate, landing)
+    VM->>E: 公历/农历首次日 → originDate
+    VM->>DB: insert/update(CountdownEntity 含 7 新字段)
+    DB-->>VM: Flow 发射新列表
+
+    Note over LS,E: 列表渲染双锚点
+    LS->>VM: collect countdowns / today
+    loop 每条记录
+        LS->>VM: anchorFor(item)
+        VM->>E: anchor(rule, today, includeStartDay)
+        E->>L: 农历分支（如需）
+        E-->>LS: Anchor(nextDate,positiveDays,remainingDays,isToday,ended)
+        LS->>LS: 正数青绿 / 倒数蓝紫 / 下次小字（全走 mask）
+    end
+
+    Note over U,LS,DB: 拖动排序（格高同步）
+    U->>LS: 拖动
+    LS->>VM: reorderCountdowns(orderedIds)
+    VM->>DB: withTransaction 仅写 sortOrder
+
+    Note over VM,N: 提醒（冷启动）
+    VM->>N: checkAndNotify(items)
+    loop 每条 remindDays>0 且未终止
+        N->>E: anchorFor(item, today)
+        E-->>N: remainingDays / isToday
+        N->>N: days∈[0,remindDays] 则通知（今天=「就是今天」）
+    end
+
+    Note over U,VM,DB: 导入导出兼容
+    U->>VM: buildJson/buildExcel（导出 v8 七新字段）
+    U->>VM: prepareImport(旧或新格式)
+    VM->>VM: 按表头关键字解析，缺列回落 NONE/CLAMP/originDate=date
+    VM->>DB: commitImport 追加写库

@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>双向倒数日 · 六套方案手机界面对比</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-font-smoothing:antialiased}
+html[data-theme="dark"]{
+  --page:#0a0d14;--panel:#141b2a;--card:#1f2839;--card2:#26314a;
+  --text:#EDF1FB;--sub:#93A0B8;--dim:#68748c;--stroke:rgba(255,255,255,.12);--stroke2:rgba(255,255,255,.07);
+  --past:#6BD8C8;--pastS:rgba(63,185,168,.16);--pastB:rgba(63,185,168,.35);
+  --future:#B9C6FF;--futureS:rgba(79,107,237,.18);--futureB:rgba(79,107,237,.4);
+  --today:#F0BE67;--todayS:rgba(229,162,61,.16);
+  --accent:#4F6BED;--bg:#121824;--bar:rgba(26,34,50,.95);--chip:#202a3e;
+}
+html[data-theme="light"]{
+  --page:#e8edf6;--panel:#fff;--card:#f4f7fc;--card2:#e8edf7;
+  --text:#222A3E;--sub:#6E7A93;--dim:#94a0b6;--stroke:rgba(30,45,80,.12);--stroke2:rgba(30,45,80,.07);
+  --past:#128577;--pastS:rgba(63,185,168,.14);--pastB:rgba(63,185,168,.3);
+  --future:#3B52C4;--futureS:rgba(79,107,237,.11);--futureB:rgba(79,107,237,.28);
+  --today:#b87a17;--todayS:rgba(229,162,61,.16);
+  --accent:#4F6BED;--bg:#eef2fa;--bar:rgba(255,255,255,.95);--chip:#e8edf8;
+}
+body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;background:var(--page);color:var(--text);padding:16px 16px 30px;line-height:1.4}
+.wrap{max-width:980px;margin:0 auto}
+h1{font-size:19px;font-weight:700}
+.sub{font-size:11.5px;color:var(--sub);margin-top:4px}
+.bar{display:flex;gap:10px;align-items:center;margin:10px 0 16px}
+.bar button{background:var(--chip);border:1px solid var(--stroke);color:var(--sub);padding:6px 12px;border-radius:8px;font-size:11.5px;cursor:pointer}
+.bar .tip{font-size:10.5px;color:var(--dim)}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px 14px;justify-items:center}
+@media(max-width:760px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:480px){.grid{grid-template-columns:1fr}}
+.unit{display:flex;flex-direction:column;align-items:center;gap:8px}
+.ulabel{font-size:12.5px;font-weight:700;color:var(--text);text-align:center;white-space:nowrap}
+.ulabel span{color:var(--accent)}
+.udesc{font-size:10px;color:var(--dim);text-align:center}
+
+/* 手机：原 344x690，scale .55 → 189x380 */
+.mini{width:189px;height:380px;overflow:hidden;flex-shrink:0}
+.phone{width:344px;height:690px;border-radius:38px;padding:8px;position:relative;transform:scale(.55);transform-origin:top left;
+  background:linear-gradient(160deg,#2b3141,#0d1119);box-shadow:0 14px 34px rgba(0,0,0,.45),inset 0 0 0 2px #000}
+html[data-theme="light"] .phone{background:linear-gradient(160deg,#c9d2e2,#9aa7bd)}
+.screen{width:100%;height:100%;border-radius:31px;overflow:hidden;display:flex;flex-direction:column;background:var(--bg)}
+.status{height:36px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 20px;font-size:11.5px;color:var(--text);font-weight:600}
+.status .ic{font-size:10px;color:var(--sub)}
+.appbar{height:48px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 15px;border-bottom:1px solid var(--stroke2)}
+.appbar b{font-size:18px;font-weight:700;color:var(--text)}
+.appbar .acts{display:flex;gap:8px}
+.appbar .ab{width:29px;height:29px;border-radius:9px;background:var(--card);border:1px solid var(--stroke);display:flex;align-items:center;justify-content:center;font-size:15px;color:var(--sub)}
+.appbar .ab.add{background:var(--accent);color:#fff;border-color:var(--accent)}
+.chips{display:flex;gap:6px;padding:10px 14px 4px;flex:none}
+.chips span{font-size:11px;color:var(--sub);border:1px solid var(--stroke);border-radius:20px;padding:4px 11px;white-space:nowrap}
+.chips span.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.list{flex:1;overflow:hidden;padding:10px 12px 4px}
+.row{display:flex;align-items:center;gap:9px;background:var(--card);border:1px solid var(--stroke2);border-radius:14px;padding:10px;margin-bottom:7px;min-height:66px}
+.row.col{display:block;min-height:auto}
+.ico{width:38px;height:38px;border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0}
+.meta{flex:1;min-width:0}
+.ttl{font-size:13.5px;font-weight:600;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.st{font-size:10px;color:var(--sub);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.p{color:var(--past);font-variant-numeric:tabular-nums}
+.f{color:var(--future);font-variant-numeric:tabular-nums}
+.t{color:var(--today);font-variant-numeric:tabular-nums}
+.dual{display:flex;align-items:center;gap:6px;flex-shrink:0}
+.dcol{text-align:center;min-width:42px}
+.dn{font-size:18px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
+.dl{font-size:8.5px;color:var(--sub);margin-top:3px;white-space:nowrap}
+.dv{width:1px;height:24px;background:var(--stroke)}
+.main{text-align:right;flex-shrink:0;max-width:88px}
+.mn{font-size:23px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
+.mu{font-size:9px;color:var(--sub);margin-top:2px;white-space:nowrap}
+.mini2{font-size:9px;color:var(--sub);margin-top:3px;white-space:nowrap}
+.mini2 b{font-weight:600;font-variant-numeric:tabular-nums}
+.track{margin-top:9px;padding:0 2px}
+.tl{display:flex;justify-content:space-between;font-size:9px;color:var(--sub);margin-bottom:5px}
+.tbar{height:5px;border-radius:5px;background:var(--card2);position:relative}
+.tfill{height:100%;border-radius:5px;background:linear-gradient(90deg,var(--past),var(--pastB))}
+.tdot{position:absolute;top:50%;width:10px;height:10px;border-radius:50%;background:var(--today);border:2px solid var(--card);transform:translate(-50%,-50%);box-shadow:0 0 0 2px var(--todayS)}
+.badges{display:flex;flex-direction:column;gap:3px;align-items:flex-end;flex-shrink:0}
+.bdg{font-size:10px;font-weight:700;font-variant-numeric:tabular-nums;padding:3px 7px;border-radius:6px;white-space:nowrap}
+.bdg.plus{background:var(--pastS);color:var(--past)}
+.bdg.minus{background:var(--futureS);color:var(--future)}
+.bdg.tdy{font-size:10px;padding:4px 8px;color:var(--today);background:var(--todayS)}
+.pills{display:flex;gap:5px;flex-shrink:0}
+.pill{border-radius:10px;padding:6px 7px;text-align:center;min-width:46px;border:1px solid transparent}
+.pill.p{background:var(--pastS);border-color:var(--pastB)}
+.pill.f{background:var(--futureS);border-color:var(--futureB)}
+.pill.tdy{background:var(--todayS);border-color:var(--today)}
+.pill .pl{font-size:8px;color:var(--sub);display:block}
+.pill .pn{font-size:15px;font-weight:700;line-height:1.2;font-variant-numeric:tabular-nums;display:block}
+.pill .pu{font-size:8px;color:var(--sub)}
+.sent{font-size:10.5px;color:var(--sub);margin-top:6px;padding-left:47px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sent b{font-size:12.5px;font-weight:700;font-variant-numeric:tabular-nums}
+.sent .sep{margin:0 4px;color:var(--dim)}
+.tabbar{height:55px;flex:none;display:flex;align-items:center;justify-content:space-around;border-top:1px solid var(--stroke2);background:var(--bar)}
+.tab{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:48px}
+.tab i{font-size:17px;font-style:normal;color:var(--sub);line-height:1}
+.tab span{font-size:9.5px;color:var(--sub)}
+.tab.on i,.tab.on span{color:var(--accent);font-weight:700}
+.foot{font-size:10.5px;color:var(--dim);margin-top:18px;line-height:1.7}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>双向倒数日 · 六套方案手机界面对比</h1>
+  <p class="sub">6 套方案各配一台完整手机（状态栏 / 标题栏 / 分类 / 列表 / 底栏），3×2 排列一屏看全。每台手机里都是同样的 5 条样例，只比版式差异。青绿=已过，蓝紫=还有，橙金=今天。仅设计稿，未改源码。</p>
+  <div class="bar">
+    <button id="themeBtn">切换到浅色</button>
+    <span class="tip">要看更大细节可打开「双向倒数日-六套方案纵向逐行.html」</span>
+  </div>
+  <div class="grid" id="grid"></div>
+  <p class="foot">①双栏并列 ②主次嵌套 ③时间轴 ④D+/D−徽章 ⑤双色药丸 ⑥语义文案。样例：结婚纪念日(双向)、在一起的日子(双向正数)、大学毕业(单向正数)、妈妈生日(单向倒数)、期末考试(今天)。</p>
+</div>
+<script>
+const items=[
+  {emoji:'💍',bg:'rgba(79,107,237,.18)',title:'结婚纪念日',st:'每年重复 · 3月30日',past:2502,future:128,type:'TWO_WAY_COUNTDOWN'},
+  {emoji:'❤️',bg:'rgba(255,107,140,.16)',title:'在一起的日子',st:'每月12日 · 双向正数',past:1286,future:19,type:'TWO_WAY_POSITIVE'},
+  {emoji:'🎓',bg:'rgba(63,185,168,.16)',title:'大学毕业',st:'2006年7月5日 · 不重复',past:7364,future:null,type:'ONE_WAY_POSITIVE'},
+  {emoji:'🎂',bg:'rgba(229,162,61,.16)',title:'妈妈生日',st:'农历十月廿五 · 每年重复',past:null,future:5,type:'ONE_WAY_COUNTDOWN'},
+  {emoji:'📝',bg:'rgba(255,120,100,.16)',title:'期末考试',st:'就是今天 · 11月24日',past:null,future:0,type:'TODAY'}
+];
+const fmt=n=>(n===null||n===undefined)?'':n.toLocaleString('zh-CN');
+function head(it){return '<div class="ico" style="background:'+it.bg+'">'+it.emoji+'</div><div class="meta"><div class="ttl">'+it.title+'</div><div class="st">'+it.st+'</div></div>'}
+function dual(it){
+  let d='<div class="dual">';
+  if(it.type==='TODAY'){d+='<div class="dcol"><div class="dn t">今天</div><div class="dl">就是今天</div></div>';}
+  else{
+    if(it.past!==null) d+='<div class="dcol"><div class="dn p">'+fmt(it.past)+'</div><div class="dl">已过·天</div></div>';
+    if(it.past!==null&&it.future!==null) d+='<div class="dv"></div>';
+    if(it.future!==null) d+='<div class="dcol"><div class="dn f">'+fmt(it.future)+'</div><div class="dl">还有·天</div></div>';
+  }
+  return d+'</div>';
+}
+function mainPart(it){
+  let v,c,u,mini='';
+  if(it.type==='TODAY'){v='今天';c='t';u='就是今天';}
+  else if(it.type==='TWO_WAY_POSITIVE'){v=fmt(it.past);c='p';u='天 · 已过';mini='距下次 <b class="f">'+fmt(it.future)+'</b> 天';}
+  else if(it.type==='ONE_WAY_POSITIVE'){v=fmt(it.past);c='p';u='天 · 已过';}
+  else if(it.type==='ONE_WAY_COUNTDOWN'){v=fmt(it.future);c='f';u='天 · 还有';}
+  else{v=fmt(it.future);c='f';u='天 · 还有';mini='已过 <b class="p">'+fmt(it.past)+'</b> 天';}
+  return '<div class="main"><div class="mn '+c+'">'+v+'</div><div class="mu">'+u+'</div>'+(mini?'<div class="mini2">'+mini+'</div>':'')+'</div>';
+}
+function timeline(it){
+  let left='',right='',pct=0;
+  if(it.type==='TODAY'){left='就是今天';pct=100;}
+  else if(it.past===null){right='还有 '+fmt(it.future)+' 天';pct=0;}
+  else if(it.future===null){left='已过 '+fmt(it.past)+' 天';pct=100;}
+  else{const cyc=it.past+it.future;pct=cyc?Math.round(it.past/cyc*100):100;left='已过 '+fmt(it.past)+' 天';right='还有 '+fmt(it.future)+' 天';}
+  return '<div class="row col">'+head(it)+'<div class="track"><div class="tl"><span class="p">'+left+'</span><span class="f">'+right+'</span></div>'+
+    '<div class="tbar"><div class="tfill" style="width:'+pct+'%"></div><div class="tdot" style="left:'+pct+'%"></div></div></div></div>';
+}
+function badges(it){
+  let b='<div class="badges">';
+  if(it.type==='TODAY'){b+='<span class="bdg tdy">D-DAY</span>';}
+  else{
+    if(it.past!==null) b+='<span class="bdg plus">D+'+fmt(it.past)+'</span>';
+    if(it.future!==null) b+='<span class="bdg minus">D−'+fmt(it.future)+'</span>';
+  }
+  return b+'</div>';
+}
+function pills(it){
+  let b='<div class="pills">';
+  if(it.type==='TODAY'){b+='<div class="pill tdy"><span class="pl">就是</span><span class="pn t">今天</span></div>';}
+  else{
+    if(it.past!==null) b+='<div class="pill p"><span class="pl">已过</span><span class="pn p">'+fmt(it.past)+'</span><span class="pu">天</span></div>';
+    if(it.future!==null) b+='<div class="pill f"><span class="pl">还有</span><span class="pn f">'+fmt(it.future)+'</span><span class="pu">天</span></div>';
+  }
+  return b+'</div>';
+}
+function sentence(it){
+  let s;
+  if(it.type==='TODAY') s='<b class="t">就是今天</b>';
+  else if(it.past!==null&&it.future!==null) s='已过 <b class="p">'+fmt(it.past)+'</b> 天<span class="sep">·</span>距下次 <b class="f">'+fmt(it.future)+'</b> 天';
+  else if(it.past!==null) s='已经 <b class="p">'+fmt(it.past)+'</b> 天';
+  else s='还有 <b class="f">'+fmt(it.future)+'</b> 天';
+  return '<div class="row col">'+head(it)+'<div class="sent">'+s+'</div></div>';
+}
+const schemes=[
+  {n:'① 双栏并列 · 数字平权',d:'两栏放已过/还有',r:it=>'<div class="row">'+head(it)+dual(it)+'</div>'},
+  {n:'② 主次嵌套 · 大数字+小字',d:'大数字下补副标',r:it=>'<div class="row">'+head(it)+mainPart(it)+'</div>'},
+  {n:'③ 时间轴 · 周期位置',d:'圆点标出今天',r:it=>timeline(it)},
+  {n:'④ D+/D− 徽章 · 极简',d:'两枚小徽章',r:it=>'<div class="row">'+head(it)+badges(it)+'</div>'},
+  {n:'⑤ 双色药丸 · 胶囊',d:'青绿/蓝紫胶囊',r:it=>'<div class="row">'+head(it)+pills(it)+'</div>'},
+  {n:'⑥ 语义文案 · 一句话',d:'纯文本一句话',r:it=>sentence(it)}
+];
+const phoneShell=rows=>'<div class="mini"><div class="phone"><div class="screen">'+
+  '<div class="status"><span>20:52</span><span class="ic">▮▮▮ ◔ ▰</span></div>'+
+  '<div class="appbar"><b>倒数日</b><div class="acts"><div class="ab">⋯</div><div class="ab add">＋</div></div></div>'+
+  '<div class="chips"><span class="on">全部</span><span>纪念日</span><span>生日</span><span>倒数</span><span>正数</span></div>'+
+  '<div class="list">'+rows+'</div>'+
+  '<div class="tabbar"><div class="tab"><i>⌂</i><span>首页</span></div><div class="tab on"><i>◷</i><span>倒数日</span></div><div class="tab"><i>✎</i><span>记录</span></div><div class="tab"><i>☺</i><span>我的</span></div></div>'+
+  '</div></div></div>';
+const grid=document.getElementById('grid');
+schemes.forEach(s=>{
+  const el=document.createElement('div');
+  el.className='unit';
+  el.innerHTML='<div class="ulabel"><span>'+s.n+'</span></div><div class="udesc">'+s.d+'</div>'+phoneShell(items.map(s.r).join(''));
+  grid.appendChild(el);
+});
+document.getElementById('themeBtn').onclick=function(){
+  const cur=document.documentElement.dataset.theme;
+  document.documentElement.dataset.theme=cur==='dark'?'light':'dark';
+  this.textContent=cur==='dark'?'切换到深色':'切换到浅色';
+};
+</script>
+</body>
+</html>

@@ -1,0 +1,147 @@
+%% 倒数日 + 爱爱日记 App — 核心实体类图
+%% 来源：docs/ARCHITECTURE.md 第 2.1 节
+classDiagram
+    direction LR
+
+    class User {
+        +String userId
+        +String deviceId
+        +DateTime createdAt
+        +DateTime updatedAt
+    }
+
+    class Device {
+        +String deviceId
+        +String userId
+        +String platform
+        +String osVersion
+        +DateTime createdAt
+    }
+
+    class CountdownEvent {
+        +String id
+        +String title
+        +DateTime targetDate
+        +String category
+        +String repeatRule
+        +bool isPinned
+        +String themeColor
+        +String bgImage
+        +bool isPrivate
+        +int sortOrder
+        +String ownerId
+        +String spaceId
+        +String visibility
+        +DateTime createdAt
+        +DateTime updatedAt
+        +String deviceId
+        +int syncVersion
+        +bool isDeleted
+        +String cloudId
+    }
+
+    class DiaryRecord {
+        +String id
+        +DateTime date
+        +DateTime timePoint
+        +int durationMin
+        +String mood
+        +String intimacyMethod
+        +String noteCiphertext
+        +String objectId
+        +String objectNameSnapshot
+        +List~String~ tagIds
+        +List~String~ tagSnapshots
+        +String ownerId
+        +List~String~ participantIds
+        +String spaceId
+        +String visibility
+        +String payloadCiphertext
+        +String nonce
+        +DateTime createdAt
+        +DateTime updatedAt
+        +String deviceId
+        +int syncVersion
+        +bool isDeleted
+        +String cloudId
+    }
+
+    class PartnerObject {
+        +String id
+        +String nickname
+        +String ownerId
+        +DateTime createdAt
+        +DateTime updatedAt
+        +bool isDeleted
+        +String cloudId
+    }
+
+    class Tag {
+        +String id
+        +String name
+        +String color
+        +String ownerId
+        +DateTime createdAt
+        +DateTime updatedAt
+        +bool isDeleted
+        +String cloudId
+    }
+
+    class ShareRelation {
+        +String id
+        +String spaceId
+        +String userId
+        +String role
+        +String status
+        +DateTime invitedAt
+        +DateTime joinedAt
+    }
+
+    class SyncMeta {
+        +String entityType
+        +String entityId
+        +String cloudId
+        +int baseVersion
+        +String lastSyncedAt
+        +String syncStatus
+        +String conflictPayload
+        +DateTime deletedAt
+    }
+
+    class KeyVault {
+        +String keyId
+        +String wrappedDek
+        +String kdfSalt
+        +String kdfParams
+        +String recoveryCodeHash
+        +String recoverySalt
+        +DateTime createdAt
+        +int keyVersion
+    }
+
+    class AppLockConfig {
+        +String passwordHash
+        +String passwordSalt
+        +String securityQuestionHash
+        +String answerHash
+        +bool biometricEnabled
+        +int failedAttempts
+        +DateTime lockedUntil
+        +bool autoLockEnabled
+        +int graceSeconds
+        +bool privacyExitRequiresAuth
+    }
+
+    User "1" --> "*" Device : 拥有
+    User "1" --> "*" DiaryRecord : owner_id
+    User "1" --> "*" CountdownEvent : owner_id
+    User "1" --> "*" PartnerObject : owner_id
+    User "1" --> "*" Tag : owner_id
+    DiaryRecord "*" --> "0..1" PartnerObject : object_id (快照冗余)
+    DiaryRecord "*" --> "*" Tag : tag_ids (快照冗余)
+    DiaryRecord "1" --> "1" SyncMeta : 同步映射
+    CountdownEvent "1" --> "1" SyncMeta : 同步映射
+    User "*" --> "*" ShareRelation : user_id
+    ShareRelation "*" --> "1" User : space 归属
+    User "1" --> "1" KeyVault : 密钥库
+    User "1" --> "1" AppLockConfig : 锁配置

@@ -1,0 +1,155 @@
+sequenceDiagram
+    autonumber
+    actor U as 用户
+    participant VM as AppViewModel
+    participant DB as CountdownDao / CategoryDao
+    participant A as Archive（常量+判定）
+    participant L as CountdownListScreen
+    participant S as SwipeableRow
+    participant R as ReorderableColumn
+    participant D as CountdownDetailScreen
+    participant P as ArchiveCategoryPickerDialog
+    participant H as HomeScreen
+    participant N as Notifier
+    participant W as CountdownWidget / WidgetConfigActivity
+
+    %% ===== 场景 0：冷启动播种归档分类（幂等，无 DB 迁移）=====
+    rect rgb(235, 245, 255)
+    Note over VM,DB: 场景0 冷启动：确保归档分类永远存在
+    U->>VM: 启动 App（init）
+    VM->>DB: categoryDao.all().first()
+    DB-->>VM: 现有分类列表
+    alt 未找到 id = builtin-archive
+        VM->>DB: insert(CategoryEntity("builtin-archive","归档","book","#8E9AAF",now))
+        DB-->>VM: 完成（INSERT OR IGNORE 语义）
+    end
+    VM->>DB: countdownDao.all().first()
+    DB-->>VM: 全量倒数日
+    VM->>N: checkAndNotify + dueItems（内部排除归档）
+    VM->>H: countdowns StateFlow（UI 侧再过滤归档）
+    end
+
+    %% ===== 场景 1：右滑露出「归档」并点击 =====
+    rect rgb(235, 255, 240)
+    Note over U,S: 场景1 右滑归档（手势消歧：水平优先，垂直不 consume）
+    U->>S: 手指按下并向右移动
+    S->>S: resolveDirection(dx,dy,slop)
+    alt |dx| > |dy| 且超过 touchSlop
+        S->>S: consume 事件，锁定 HORIZONTAL，offsetX 跟手右移
+        S-->>R: 父层长按手势收到 CANCEL，不进入拖动
+        S->>S: 松手 snapTo(+revealWidth)，露出「归档」按钮
+        U->>S: 点击「归档」
+        S->>VM: setCountdownCategory(id, "归档")
+        VM->>DB: update(item.copy(category = "归档"))（保留 sortOrder/全部字段）
+        DB-->>VM: 写库完成
+        VM->>W: refreshWidgets()
+        VM-->>L: countdowns StateFlow 发射新列表
+        L->>A: isArchived(item) == true
+        L->>L: visible 排除该项 → 从主列表消失
+        S->>S: offsetX 归零
+    else 垂直意图
+        S-->>R: 不 consume，事件上抛
+        R->>R: detectDragGesturesAfterLongPress 处理滚动/长按拖动
+    end
+    end
+
+    %% ===== 场景 2：左滑删除（二次确认）=====
+    rect rgb(255, 240, 240)
+    Note over U,S: 场景2 左滑露出「删除」
+    U->>S: 手指按下并向左移动
+    S->>S: 判定 HORIZONTAL，snapTo(-revealWidth) 露出「删除」
+    U->>S: 点击「删除」
+    S->>U: 弹出 GlassDialog「确定删除？删除后无法恢复」
+    alt 用户确认
+        U->>S: 点击「删除」确认
+        S->>VM: deleteCountdown(item)
+        VM->>DB: countdownDao.delete(item)
+        VM->>W: refreshWidgets()
+        VM-->>L: 列表刷新
+    else 用户取消
+        U->>S: 点击「取消」
+        S->>S: offsetX 归零，不删数据
+    end
+    end
+
+    %% ===== 场景 3：归档区查看与移回其它分类 =====
+    rect rgb(245, 240, 255)
+    Note over L,P: 场景3 选中「归档」chip → 查看 → 移回
+    U->>L: 点击筛选栏「归档」chip
+    L->>A: filter == 归档
+    L->>L: visible = 仅 isArchived 项；canDrag = false
+    L->>R: enabled = false（归档区禁止拖动排序）
+    U->>L: 左滑归档项，点击「移出归档」
+    L->>P: 弹出分类选择列表（排除归档自身）
+    U->>P: 选择目标分类（如「生活」）
+    P->>VM: setCountdownCategory(id, "生活")
+    VM->>DB: update(category = "生活")
+    VM->>W: refreshWidgets()
+    VM-->>L: 该项从归档区消失，回到「全部/生活」
+    Note over D: 备选路径：点条目进详情 → 编辑 → 分类 chips 选「生活」→ 保存
+    U->>D: 进入归档项详情（可见「移出归档」按钮）
+    D->>P: 同样的分类选择弹窗
+    end
+
+    %% ===== 场景 4：分类管理保护 =====
+    rect rgb(255, 250, 235)
+    Note over U,VM: 场景4 归档分类不可编辑/不可删除（双层守卫）
+    U->>L: 表单 → 管理分类
+    L->>L: 归档行只展示，编辑图标与删除按钮不渲染
+    U->>VM: （绕过 UI）调用 updateCategory / removeCategory / addCategory
+    VM->>A: isArchiveCategory(item) 或 name == "归档"
+    alt 命中归档分类
+        VM-->>L: onResult(false) / toast「归档分类为系统内置，不可修改」，不写库
+    else 普通分类
+        VM->>DB: 正常增删改 + 同步引用记录 category 名
+    end
+    Note over VM: clearAllData 后再次调用 ensureArchiveCategory()，归档分类自愈
+    end
+
+    %% ===== 场景 5：全局过滤口径（一处判定，多处生效）=====
+    rect rgb(240, 240, 240)
+    Note over H,W: 场景5 归档项不进首页 / 不提醒 / 不进桌面卡片
+    H->>A: hero / upcoming 候选过滤 isArchived
+    H->>H: 「倒数日」统计数排除归档
+    N->>A: dueItems 首条过滤 isArchived
+    N->>N: 归档项不产生通知、不进应用内提醒弹窗
+    W->>A: provideGlance 选择项过滤 isArchived
+    W->>W: 已归档的卡片选中项失效 → 回落 lastSelected 非归档项 / 空态
+    W->>W: WidgetConfigActivity 候选列表排除归档
+    end
+
+    %% ===== 场景 6：结束态自动归档（只改 category 单字段、无迁移、跨零点触发）=====
+    rect rgb(255, 235, 245)
+    Note over U,DB: 场景6 「已结束」自动归档（判定用 UI 口径；DB 保持 v11、无标记列）
+    U->>VM: 冷启动 / 跨零点(today 刷新) / 回到前台
+    VM->>VM: autoArchiveEnded(today)（IO 线程扫描）
+    VM->>DB: countdownDao().all().first()
+    DB-->>VM: 全量倒数日
+    loop 每条 category != "归档" 的待判定项
+        VM->>A: isUiEnded(item, anchorFor(item, today))
+        A->>A: 排除 a.isToday / a.remainingDays != null / ONE_WAY_POSITIVE
+        alt UI 口径已结束
+            VM->>DB: update(item.copy(category="归档"))，其余字段原样保留
+            Note over VM: 无新列、无迁移；手动与自动归档在数据层完全同构
+            VM->>W: refreshWidgets()
+        else 未结束或正数日型
+            VM->>VM: 跳过，不写库
+        end
+    end
+    VM->>VM: 扫描完成后再执行 checkAndNotify / 应用内提醒
+    Note over VM: 顺序必须：先归档扫描 → 后提醒；否则刚结束项会多提醒一次
+    VM->>L: countdowns 发射 → 结束项从主列表消失
+    U->>L: 进入「归档」筛选查看
+    L->>L: 不区分手动/自动来源，无来源角标；状态仍由 Anchor 现算
+    U->>L: 点「移出归档」
+    L->>L: isUiEnded(item, anchorFor(item, today)) 统一检查
+    alt 仍处于结束态
+        L->>U: 弹窗「该倒数日已结束，请先编辑至非结束状态后再移出」
+        Note over L: 不执行 category 变更，避免点了立刻又消失
+        U->>L: 编辑日期/重复规则 → 保存 → 变为未结束态
+    end
+    U->>L: 再次点「移出归档」并选目标分类
+    L->>VM: unarchiveCountdown(id, target)
+    VM->>DB: category=target（只改一列）
+    Note over VM: 若将来再次进入结束态 → 再次自动归档（用户明确选择）
+    end
