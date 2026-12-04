@@ -69,6 +69,16 @@ private val METHODS = listOf(
 /** 月经量选项 */
 private val FLOWS = listOf("少", "中", "多")
 
+/** 时间轴混排条目：亲密记录 / 月经周期 共用一套日期排序 */
+private data class DiaryTimelineItem(
+    val sortDate: String,
+    val sortTime: String,
+    val isPeriod: Boolean,
+    val record: RecordEntity? = null,
+    val period: PeriodEntity? = null,
+    val cycleDays: Int? = null,
+)
+
 /** 逐日经量序列化：Map<日期,量> → "yyyy-MM-dd:少;..."，按日期升序 */
 private fun formatDailyFlows(map: Map<String, String>): String =
     map.filter { it.value.isNotBlank() }.toSortedMap().entries.joinToString(";") { "${it.key}:${it.value}" }
@@ -98,10 +108,13 @@ private fun Modifier.noRippleCombinedClickable(onClick: () -> Unit, onLongClick:
 fun DiaryHomeScreen(vm: AppViewModel, nav: NavController, barVisible: Boolean = true) {
     val records by vm.records.collectAsState()
     val periods by vm.periods.collectAsState()
-    // 顶层按数据类型分：intimate=亲密记录 / period=月经周期（方案二）
-    var dataTab by rememberSaveable { mutableStateOf("intimate") }
+    // 方案 A：视图是顶层（日历视图 / 时间轴），数据用「图层」筛选
     // 用 rememberSaveable：从记录详情/编辑页返回后，视图、月份、选中日期保持原样
     var view by rememberSaveable { mutableStateOf("calendar") }
+    // 图层：all=全部 / intimate=亲密 / period=月经，决定日历圆点与时间轴显示哪些数据
+    var layer by rememberSaveable { mutableStateOf("all") }
+    val showIntimate = layer == "all" || layer == "intimate"
+    val showPeriod = layer == "all" || layer == "period"
     var selectedDate by rememberSaveable { mutableStateOf(todayISO()) }
     var monthOffset by rememberSaveable { mutableIntStateOf(0) }
     var lastSyncedOffset by rememberSaveable { mutableIntStateOf(0) }
@@ -192,6 +205,23 @@ fun DiaryHomeScreen(vm: AppViewModel, nav: NavController, barVisible: Boolean = 
     val monthCount = remember(records, today.year, today.monthValue) {
         records.count { it.date.startsWith(String.format("%04d-%02d", today.year, today.monthValue)) }
     }
+    val monthPrefix = String.format("%04d-%02d", today.year, today.monthValue)
+    val monthPeriodDays = remember(periods, monthPrefix) {
+        periods.sumOf { p ->
+            val s = parseDateLoose(p.startDate)
+            val e = PeriodEngine.effectiveEnd(p, java.time.LocalDate.now())
+            if (s == null) 0 else {
+                var d: java.time.LocalDate = s
+                var n = 0
+                while (!d.isAfter(e)) {
+                    if (String.format("%04d-%02d", d.year, d.monthValue) == monthPrefix) n++
+                    d = d.plusDays(1)
+                    if (n > 62) break
+                }
+                n
+            }
+        }
+    }
 
     Box(Modifier.fillMaxSize()) {
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(bottom = Sp.TabSpace)) {
@@ -199,16 +229,22 @@ fun DiaryHomeScreen(vm: AppViewModel, nav: NavController, barVisible: Boolean = 
                 Text("分析", fontSize = 15.sp, color = LocalTokens.current.Accent,
                     modifier = Modifier.noRippleClickable { nav.navigate("stats") })
             })
-            // 顶层按数据类型分：亲密记录 / 月经周期（方案二）
+            // 方案 A：顶层是视图切换（日历视图 / 时间轴），数据用「图层」筛选
             Column(Modifier.padding(horizontal = Sp.PagePadding)) {
                 Spacer(Modifier.height(Sp.PageTop))
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    GlassChip("亲密记录", active = dataTab == "intimate") { dataTab = "intimate" }
-                    GlassChip("月经周期", active = dataTab == "period") { dataTab = "period" }
+                    GlassChip("日历视图", active = view == "calendar") { animateViewSwitch("calendar") }
+                    GlassChip("时间轴", active = view == "timeline") { animateViewSwitch("timeline") }
+                }
+                Spacer(Modifier.height(8.dp))
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text("图层", fontSize = 12.sp, color = LocalTokens.current.TextSecondary)
+                    GlassChip("全部", active = layer == "all") { layer = "all" }
+                    GlassChip("亲密", active = layer == "intimate") { layer = "intimate" }
+                    GlassChip("月经", active = layer == "period") { layer = "period" }
                 }
                 Spacer(Modifier.height(12.dp))
             }
-            if (dataTab == "intimate") {
             // 日历框外左右滑切换视图：拖动时内容 1:1 跟手，松手吸附到日历/时间轴。
             // 日历框内切月时 calendarDragging=true，父级跳过位移与吸附，避免两套手势打架。
             Column(Modifier.padding(horizontal = Sp.PagePadding).pointerInput(Unit) {
@@ -243,11 +279,6 @@ fun DiaryHomeScreen(vm: AppViewModel, nav: NavController, barVisible: Boolean = 
                     onDragCancel = { settleViewBack(viewDragX) },
                 )
             }) {
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    GlassChip("日历视图", active = view == "calendar") { animateViewSwitch("calendar") }
-                    GlassChip("时间轴", active = view == "timeline") { animateViewSwitch("timeline") }
-                }
-                Spacer(Modifier.height(12.dp))
                 // 视图容器：裁剪防溢出，内容整体跟手平移；松手吸附动画见外层手势
                 Column(
                     Modifier.fillMaxWidth().clipToBounds()
@@ -330,12 +361,13 @@ fun DiaryHomeScreen(vm: AppViewModel, nav: NavController, barVisible: Boolean = 
                                             val day = week.getOrNull(col)
                                             if (day != null) {
                                                 val iso = String.format("%04d-%02d-%02d", gridMonth.year, gridMonth.monthValue, day)
-                                                val has = iso in recordDates
+                                                val has = showIntimate && iso in recordDates
                                                 val sel = iso == selectedDate
                                                 val isToday = iso == java.time.LocalDate.now().toString()
                                                 val dayDate = java.time.LocalDate.of(gridMonth.year, gridMonth.monthValue, day)
-                                                val inPeriod = PeriodEngine.isPeriodDay(periods, dayDate)
-                                                val isPredicted = iso in predictedDates && !inPeriod
+                                                // 图层筛选：亲密图层隐藏经期标记，月经图层隐藏亲密标记，全部都显示
+                                                val inPeriod = showPeriod && PeriodEngine.isPeriodDay(periods, dayDate)
+                                                val isPredicted = showPeriod && iso in predictedDates && !inPeriod
                                                 Column(
                                                     Modifier.size(38.dp).noRippleCombinedClickable(
                                                         onClick = { selectedDate = iso },
@@ -397,7 +429,10 @@ fun DiaryHomeScreen(vm: AppViewModel, nav: NavController, barVisible: Boolean = 
                     }
                     Spacer(Modifier.height(12.dp))
                     GlassCard {
-                        Text("本月记录 ${vm.maskNumber(monthCount)} 次", fontSize = 14.sp, fontWeight = FontWeight.Medium, color = LocalTokens.current.Text)
+                        val parts = mutableListOf<String>()
+                        if (showIntimate) parts.add("亲密 ${vm.maskNumber(monthCount)} 次")
+                        if (showPeriod) parts.add("经期 ${vm.maskNumber(monthPeriodDays)} 天")
+                        Text("本月 " + parts.joinToString(" · "), fontSize = 14.sp, fontWeight = FontWeight.Medium, color = LocalTokens.current.Text)
                         Text("每一份温柔都值得被好好收藏", fontSize = 12.sp, color = LocalTokens.current.TextSecondary)
                     }
                     Spacer(Modifier.height(12.dp))
@@ -405,32 +440,78 @@ fun DiaryHomeScreen(vm: AppViewModel, nav: NavController, barVisible: Boolean = 
                         SectionTitle("这天的记录", "点日历上的日期查看")
                         EmptyState("还没有选中日期", "点日历上的某一天查看当天记录。")
                     } else {
-                        SectionTitle("${selectedDate} · 已记录 ${vm.maskNumber(dayRecords.size)} 次", "点记录查看")
-                        if (dayRecords.isEmpty()) EmptyState("这天还没有记录", "点右下角 + 记一次温柔时光。")
-                        dayRecords.forEach { r ->
+                        val selDate = parseDateLoose(selectedDate)
+                        val dayInPeriod = showPeriod && selDate != null && PeriodEngine.isPeriodDay(periods, selDate)
+                        val shownDayRecords = if (showIntimate) dayRecords else emptyList()
+                        val dayTotal = shownDayRecords.size + if (dayInPeriod) 1 else 0
+                        SectionTitle("${selectedDate} · 已记录 ${vm.maskNumber(dayTotal)} 次", "点记录查看")
+                        if (dayInPeriod) {
+                            val hitPeriod = periods.firstOrNull { p ->
+                                val s = parseDateLoose(p.startDate) ?: return@firstOrNull false
+                                val e = PeriodEngine.effectiveEnd(p, java.time.LocalDate.now())
+                                selDate != null && !selDate.isBefore(s) && !selDate.isAfter(e)
+                            }
+                            val dayNo = if (hitPeriod != null && selDate != null) {
+                                val s = parseDateLoose(hitPeriod.startDate)
+                                if (s != null) java.time.temporal.ChronoUnit.DAYS.between(s, selDate).toInt() + 1 else null
+                            } else null
+                            val flow = if (hitPeriod != null && selDate != null) formatDailyFlows(parseDailyFlows(hitPeriod.dailyFlows).filterKeys { it == selDate.toString() }) else ""
+                            GlassCard {
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                    Box(Modifier.size(8.dp).background(PeriodColor, RoundedCornerShape(50)))
+                                    Spacer(Modifier.width(8.dp))
+                                    Text("月经 · 经期" + (if (dayNo != null) "第 $dayNo 天" else ""), fontSize = 14.sp, color = LocalTokens.current.Text)
+                                }
+                                if (flow.isNotBlank()) Text(flow, fontSize = 12.sp, color = LocalTokens.current.TextSecondary)
+                            }
+                            Spacer(Modifier.height(Sp.ListGap))
+                        }
+                        if (shownDayRecords.isEmpty() && !dayInPeriod) EmptyState("这天还没有记录", "点右下角 + 记一次温柔时光或记月经。")
+                        shownDayRecords.forEach { r ->
                             RecordRow(r, vm, nav)
                             Spacer(Modifier.height(Sp.ListGap))
                         }
                     }
                 } else {
-                    // 时间轴：只显示亲密记录（月经周期已移到顶层独立 Tab）
-                    val sorted = remember(records) {
-                        records.sortedWith(compareByDescending<com.dailyrecord.app.data.RecordEntity> { it.date }.thenByDescending { it.time })
+                    // 方案 A 时间轴：亲密记录与月经周期按图层混排、按日期倒序
+                    val sortedPeriods = periods.sortedByDescending { it.startDate }
+                    val items = remember(records, periods, layer) {
+                        val list = mutableListOf<DiaryTimelineItem>()
+                        if (showIntimate) {
+                            records.forEach { r -> list.add(DiaryTimelineItem(r.date, r.time, false, record = r)) }
+                        }
+                        if (showPeriod) {
+                            sortedPeriods.forEachIndexed { i, p ->
+                                val cycleDays = if (i + 1 < sortedPeriods.size) {
+                                    val cur = parseDateLoose(p.startDate)
+                                    val prev = parseDateLoose(sortedPeriods[i + 1].startDate)
+                                    if (cur != null && prev != null)
+                                        java.time.temporal.ChronoUnit.DAYS.between(prev, cur).toInt()
+                                    else null
+                                } else null
+                                list.add(DiaryTimelineItem(p.startDate, "00:00", true, period = p, cycleDays = cycleDays))
+                            }
+                        }
+                        list.sortedWith(compareByDescending<DiaryTimelineItem> { it.sortDate }.thenByDescending { it.sortTime })
                     }
-                    val monthCounts = remember(records) { records.groupingBy { it.date.take(7) }.eachCount() }
-                    if (sorted.isEmpty()) {
-                        EmptyState("还没有亲密记录", "点右下角 + 记一次温柔时光。")
+                    val monthCounts = remember(items) { items.groupingBy { it.sortDate.take(7) }.eachCount() }
+                    if (items.isEmpty()) {
+                        EmptyState("还没有记录", "点右下角 + 记一次温柔时光或记月经。")
                     } else {
                         var lastMonth = ""
-                        sorted.forEach { r ->
-                            val month = r.date.take(7)
+                        items.forEach { item ->
+                            val month = item.sortDate.take(7)
                             if (month != lastMonth) {
                                 lastMonth = month
-                                val monthCount = monthCounts[month] ?: 0
+                                val c = monthCounts[month] ?: 0
                                 Spacer(Modifier.height(4.dp))
-                                SectionTitle(formatMonthCN(month), "本月记录 ${vm.maskNumber(monthCount)} 次")
+                                SectionTitle(formatMonthCN(month), "本月 ${vm.maskNumber(c)} 条")
                             }
-                            TimelineRow(r, vm, nav)
+                            if (item.isPeriod && item.period != null) {
+                                PeriodRow(item.period, vm, item.cycleDays, onClick = { periodEdit = item.period; showPeriodDialog = true })
+                            } else if (item.record != null) {
+                                TimelineRow(item.record, vm, nav)
+                            }
                             Spacer(Modifier.height(Sp.ListGap))
                         }
                     }
@@ -438,29 +519,6 @@ fun DiaryHomeScreen(vm: AppViewModel, nav: NavController, barVisible: Boolean = 
                     }
                 }
                 Spacer(Modifier.height(12.dp))
-            }
-            } else {
-                // 月经周期：顶层独立入口，列表展示所有周期（点击卡片编辑）
-                Column(Modifier.padding(horizontal = Sp.PagePadding)) {
-                    val sortedPeriods = periods.sortedByDescending { it.startDate }
-                    if (sortedPeriods.isEmpty()) {
-                        EmptyState("还没有月经记录", "长按日历上的日期记月经，或点右下角 ＋ 新增。")
-                    } else {
-                        SectionTitle("月经周期", "共 ${vm.maskNumber(sortedPeriods.size)} 次 · 点卡片编辑")
-                        sortedPeriods.forEachIndexed { i, p ->
-                            // 周期天数 = 本次开始日 - 上一次（更早一条）开始日；最早一条无上次
-                            val cycleDays = if (i + 1 < sortedPeriods.size) {
-                                val cur = parseDateLoose(p.startDate)
-                                val prev = parseDateLoose(sortedPeriods[i + 1].startDate)
-                                if (cur != null && prev != null)
-                                    java.time.temporal.ChronoUnit.DAYS.between(prev, cur).toInt()
-                                else null
-                            } else null
-                            PeriodRow(p, vm, cycleDays, onClick = { periodEdit = p; showPeriodDialog = true })
-                            Spacer(Modifier.height(Sp.ListGap))
-                        }
-                    }
-                }
             }
         }
         // 悬浮新建按钮（唯一的添加记录入口）：随导航栏上滑/下滑同步隐藏与显示
@@ -471,8 +529,8 @@ fun DiaryHomeScreen(vm: AppViewModel, nav: NavController, barVisible: Boolean = 
                 exit = slideOutVertically(targetOffsetY = { it }, animationSpec = androidx.compose.animation.core.tween(300)) + fadeOut(animationSpec = androidx.compose.animation.core.tween(300)),
             ) {
                 Box(Modifier.size(46.dp).background(LocalTokens.current.Accent, RoundedCornerShape(50)).noRippleClickable {
-                    if (dataTab == "period") {
-                        // 月经周期 Tab：新建一条月经记录
+                    // 方案 A：月经图层下 ＋ 直接新建月经，其余（全部/亲密）新建亲密记录
+                    if (layer == "period") {
                         periodEdit = null
                         periodStart = todayISO()
                         showPeriodDialog = true
