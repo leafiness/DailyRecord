@@ -1,13 +1,15 @@
 {
-  "version": "2.21.1",
-  "buildNumber": 182,
-  "publishedAt": "2026-12-04 23:04",
+  "version": "2.21.2",
+  "buildNumber": 183,
+  "publishedAt": "2026-12-04 23:23",
   "changelog": [
-    "月经分析：周期长度趋势与周期规律度合并为「周期规律度与趋势」卡片"
+    "晶透磨砂深色背景由纯黑调整为深灰，卡片层次更柔和",
+    "月经分析：排卵与易孕期卡片移到周期规律度与趋势之前",
+    "月经分析：去掉经期健康区块标题及右侧提示词"
   ],
   "minSupported": "1.0.0",
   "force": false,
-  "apkUrl": "https://daily-record-updates-v221.app.workbuddy.host/daily-record-v2.21.1-release.apk?sharecode=H73H56FD7Q",
-  "apkSize": 3845264,
+  "apkUrl": "https://daily-record-updates-v221.app.workbuddy.host/daily-record-v2.21.2-release.apk?sharecode=H73H56FD7Q",
+  "apkSize": 3845246,
   "note": "在线更新源由 WorkBuddy 应用发布托管；version.json 与 APK 均通过 sharecode 直链访问。"
 }

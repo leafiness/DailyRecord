@@ -65,7 +65,7 @@ object Coui {
     val LIGHT_DIVIDER = Color(0xFFE7E8EA)
     val LIGHT_TRACK_OFF = Color(0xFFD9DADC)
 
-    val DARK_BG = Color(0xFF000000)
+    val DARK_BG = Color(0xFF121212)
     val DARK_CARD = Color(0xFF1A1A1A)
     val DARK_TEXT = Color(0xFFFFFFFF)
     val DARK_TEXT_SECONDARY = Color(0xFF8C8C8C)

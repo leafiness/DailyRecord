@@ -122,15 +122,15 @@ fun StatsScreen(vm: AppViewModel, nav: NavController) {
                 // 月经分析：参考美柚的多个分析维度（数据不足时各组件内部显示空态）
                 PeriodDashboardCard(periods = periods, vm = vm, today = today)
                 Spacer(Modifier.height(Sp.BlockGap))
+                // 排卵与易孕期（放在周期规律度与趋势之前）
+                ACFertilityCard(periods = periods, vm = vm, today = today)
+                Spacer(Modifier.height(Sp.BlockGap))
                 // 周期规律度与趋势（合并了原独立的「周期长度趋势」卡片）
                 ACCycleRegularityCard(periods = periods, vm = vm)
                 Spacer(Modifier.height(Sp.BlockGap))
-                SectionTitle("经期健康", "基于历史记录，仅供参考")
                 ACMenstrualLengthCard(periods = periods, vm = vm, today = today)
                 Spacer(Modifier.height(Sp.BlockGap))
                 ACFlowAnalysisCard(periods = periods, vm = vm)
-                Spacer(Modifier.height(Sp.BlockGap))
-                ACFertilityCard(periods = periods, vm = vm, today = today)
                 Spacer(Modifier.height(12.dp))
             } else {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
