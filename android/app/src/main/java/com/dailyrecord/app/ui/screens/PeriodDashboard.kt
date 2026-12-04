@@ -40,7 +40,7 @@ private val DashOvulation = Color(0xFFEFC48A)
 /**
  * 周期仪表盘：环形显示当前周期进度，中心为「第 N 天 + 相位」，
  * 右侧为下次预计/距离下次/平均周期，下方为四相位条。
- * 周期长度趋势为独立卡片。数据不足 3 次开始日时显示空态，不做估算。
+ * 周期长度趋势已合并进 AnalysisExtras 的「周期规律度与趋势」卡片。数据不足 3 次开始日时显示空态，不做估算。
  */
 @Composable
 fun PeriodDashboardCard(periods: List<PeriodEntity>, vm: AppViewModel, today: LocalDate = LocalDate.now()) {
@@ -91,7 +91,6 @@ fun PeriodDashboardCard(periods: List<PeriodEntity>, vm: AppViewModel, today: Lo
     }
     val priv = vm.settings.value.privacyOn
     val avgText = if (priv) "••" else String.format("%.1f", avg)
-    val sdText = if (priv) "••" else String.format("%.1f", sd)
 
     Column {
         GlassCard(tone = DashPeriod) {
@@ -200,70 +199,6 @@ fun PeriodDashboardCard(periods: List<PeriodEntity>, vm: AppViewModel, today: Lo
                 Text("浅色段为经期区间 · 深色段为已过天数 · 白点为今天；下方指针标出当前相位",
                     fontSize = 10.sp, color = LocalTokens.current.Warning)
             }
-        }
-
-        // 周期长度趋势（独立卡片）
-        Spacer(Modifier.height(12.dp))
-        GlassCard(tone = DashPeriod) {
-            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween) {
-                Text("周期长度趋势", fontSize = 13.sp, fontWeight = FontWeight.Medium, color = LocalTokens.current.Text)
-                Text("近 ${recent.size} 次 · 观察是否规律", fontSize = 10.5.sp, color = LocalTokens.current.TextSecondary)
-            }
-            Spacer(Modifier.height(8.dp))
-            val gridColor = LocalTokens.current.TextSecondary.copy(alpha = 0.35f)
-            // 三段式固定分区：数值区 16dp / 柱区 60dp / 序号区 18dp。
-            // 序号独占底部 18dp，柱子再高也不会挤压或遮挡标签。
-            val chartHeight = 94.dp
-            val barZoneHeight = 60.dp
-            Box(Modifier.fillMaxWidth().height(chartHeight)) {
-                // 虚线基准线（位于柱区中部）
-                Canvas(Modifier.fillMaxWidth().height(chartHeight)) {
-                    val y = 16.dp.toPx() + barZoneHeight.toPx() * 0.45f
-                    drawLine(
-                        gridColor,
-                        Offset(0f, y), Offset(size.width, y),
-                        strokeWidth = 1.dp.toPx(),
-                        pathEffect = PathEffect.dashPathEffect(floatArrayOf(5.dp.toPx(), 5.dp.toPx())),
-                    )
-                }
-                Row(Modifier.fillMaxWidth().height(chartHeight), verticalAlignment = Alignment.Bottom,
-                    horizontalArrangement = Arrangement.SpaceEvenly) {
-                    val maxC = (recent.maxOrNull() ?: 30) + 3
-                    recent.forEachIndexed { i, v ->
-                        Column(horizontalAlignment = Alignment.CenterHorizontally,
-                            modifier = Modifier.weight(1f).height(chartHeight)) {
-                            // 数值区：固定 16dp
-                            Box(Modifier.height(16.dp), contentAlignment = Alignment.BottomCenter) {
-                                Text(vm.maskNumber(v), fontSize = 10.sp,
-                                    color = if (i == recent.lastIndex) DashPeriod else LocalTokens.current.TextSecondary)
-                            }
-                            // 柱区：固定 60dp，柱子贴底生长，最高 56dp
-                            Box(Modifier.height(barZoneHeight), contentAlignment = Alignment.BottomCenter) {
-                                Box(
-                                    Modifier.width(18.dp).height((v.toFloat() / maxC * 56f).dp)
-                                        .clip(RoundedCornerShape(topStart = 5.dp, topEnd = 5.dp))
-                                        .background(
-                                            if (i == recent.lastIndex)
-                                                Brush.verticalGradient(listOf(Color(0xFFDD6E8B), Color(0xFFBB4565)))
-                                            else Brush.verticalGradient(listOf(DashPeriodSoft, DashPeriodSoft))
-                                        )
-                                )
-                            }
-                            // 序号区：固定 18dp，居中且对比度更高
-                            Box(Modifier.height(18.dp).fillMaxWidth(), contentAlignment = Alignment.Center) {
-                                Text("${i + 1}", fontSize = 11.sp, fontWeight = FontWeight.Medium,
-                                    color = LocalTokens.current.Text)
-                            }
-                        }
-                    }
-                }
-            }
-            Spacer(Modifier.height(6.dp))
-            Text("平均 $avgText 天 · 波动 ±$sdText 天", fontSize = 10.5.sp, color = LocalTokens.current.TextSecondary,
-                modifier = Modifier.fillMaxWidth())
-            Spacer(Modifier.height(4.dp))
-            Text("仅为估算，不作为避孕依据", fontSize = 10.sp, color = LocalTokens.current.TextSecondary)
         }
     }
 }

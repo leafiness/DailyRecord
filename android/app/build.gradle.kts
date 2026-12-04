@@ -13,8 +13,8 @@ android {
         applicationId = "com.dailyrecord.app"
         minSdk = 23
         targetSdk = 36
-        versionCode = 181
-        versionName = "2.21.0"
+        versionCode = 182
+        versionName = "2.21.1"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables { useSupportLibrary = true }
     }

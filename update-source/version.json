@@ -1,15 +1,13 @@
 {
-  "version": "2.21.0",
-  "buildNumber": 181,
-  "publishedAt": "2026-12-04 22:13",
+  "version": "2.21.1",
+  "buildNumber": 182,
+  "publishedAt": "2026-12-04 23:04",
   "changelog": [
-    "月经分析参考美柚新增经期长度趋势、经量分析（含逐日经量）",
-    "月经分析新增排卵日与易孕期推算、周期规律度报告与健康提示",
-    "亲密分析参考美柚新增时段分布、星期分布、频率洞察、时长分布"
+    "月经分析：周期长度趋势与周期规律度合并为「周期规律度与趋势」卡片"
   ],
   "minSupported": "1.0.0",
   "force": false,
-  "apkUrl": "https://daily-record-updates-v221.app.workbuddy.host/daily-record-v2.21.0-release.apk?sharecode=H73H56FD7Q",
-  "apkSize": 3845266,
+  "apkUrl": "https://daily-record-updates-v221.app.workbuddy.host/daily-record-v2.21.1-release.apk?sharecode=H73H56FD7Q",
+  "apkSize": 3845264,
   "note": "在线更新源由 WorkBuddy 应用发布托管；version.json 与 APK 均通过 sharecode 直链访问。"
 }

@@ -19,8 +19,8 @@ import java.net.HttpURLConnection
 import java.net.URL
 
 /** 本应用内置版本（发版时由脚本同步） */
-const val LOCAL_VERSION = "2.21.0"
-const val LOCAL_BUILD = 181
+const val LOCAL_VERSION = "2.21.1"
+const val LOCAL_BUILD = 182
 
 private const val UPDATE_JSON_URL =
     "https://daily-record-updates-v221.app.workbuddy.host/version.json?sharecode=H73H56FD7Q"

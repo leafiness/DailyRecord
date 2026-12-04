@@ -208,7 +208,7 @@ fun ACFertilityCard(periods: List<PeriodEntity>, vm: AppViewModel, today: LocalD
     }
 }
 
-/** 周期规律度报告：平均/最短/最长/波动 + 评级与健康提示 */
+/** 周期规律度与趋势：评级 + 平均/最短/最长 + 周期长度趋势图 + 健康提示（合并原「周期长度趋势」卡片） */
 @Composable
 fun ACCycleRegularityCard(periods: List<PeriodEntity>, vm: AppViewModel) {
     val t = LocalTokens.current
@@ -220,9 +220,9 @@ fun ACCycleRegularityCard(periods: List<PeriodEntity>, vm: AppViewModel) {
     }
     if (cycles.size < 2) {
         GlassCard(tone = AC_Period) {
-            Text("周期规律度", fontSize = 13.sp, fontWeight = FontWeight.Medium, color = t.Text)
+            Text("周期规律度与趋势", fontSize = 13.sp, fontWeight = FontWeight.Medium, color = t.Text)
             Spacer(Modifier.height(8.dp))
-            Text("至少 3 次月经记录后，可生成周期规律度报告。", fontSize = 11.5.sp, color = t.TextSecondary)
+            Text("至少 3 次月经记录后，可生成周期规律度与趋势报告。", fontSize = 11.5.sp, color = t.TextSecondary)
         }
         return
     }
@@ -236,10 +236,11 @@ fun ACCycleRegularityCard(periods: List<PeriodEntity>, vm: AppViewModel) {
         sd <= 4 -> Triple("较规律", t.Positive, "周期有小幅波动，属正常范围。")
         else -> Triple("波动较大", t.Warning, "周期起伏较明显，如持续不规律建议就医咨询。")
     }
+    val sdText = if (vm.settings.value.privacyOn) "••" else String.format("%.1f", sd)
     GlassCard(tone = AC_Period) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween) {
-            Text("周期规律度", fontSize = 13.sp, fontWeight = FontWeight.Medium, color = t.Text)
+            Text("周期规律度与趋势", fontSize = 13.sp, fontWeight = FontWeight.Medium, color = t.Text)
             Box(Modifier.clip(RoundedCornerShape(50)).background(color.copy(alpha = 0.16f)).padding(horizontal = 9.dp, vertical = 3.dp)) {
                 Text(label, fontSize = 10.5.sp, color = color)
             }
@@ -251,10 +252,18 @@ fun ACCycleRegularityCard(periods: List<PeriodEntity>, vm: AppViewModel) {
             AccStat("最长", "${vm.maskNumber(max)} 天", Modifier.weight(1f))
         }
         Spacer(Modifier.height(12.dp))
+        Text("周期长度趋势", fontSize = 11.5.sp, fontWeight = FontWeight.Medium, color = t.TextSecondary)
+        Spacer(Modifier.height(4.dp))
+        ACBarChart(labels = recent.indices.map { "${it + 1}" }, values = recent, vm = vm, barColor = AC_Period, chartHeight = 96.dp)
+        Spacer(Modifier.height(2.dp))
+        Text("平均 ${vm.maskNumber(round(avg).toInt())} 天 · 波动 ±$sdText 天", fontSize = 10.5.sp, color = t.TextSecondary)
+        Spacer(Modifier.height(8.dp))
         Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp))
             .background(color.copy(alpha = 0.10f)).padding(horizontal = 10.dp, vertical = 8.dp)) {
             Text(advice, fontSize = 10.5.sp, color = color)
         }
+        Spacer(Modifier.height(4.dp))
+        Text("仅为估算，不作为避孕依据", fontSize = 10.sp, color = t.TextSecondary)
     }
 }
 
